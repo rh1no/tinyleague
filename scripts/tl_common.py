@@ -104,6 +104,17 @@ def model_is_moe(m):
 LICENSE_LABELS = {
     "apache-2.0": "Apache 2.0",
     "mit": "MIT",
+    "openmdw-1.0": "OpenMDW 1.0",
+    "openmdw-1.1": "OpenMDW 1.1",
+}
+
+# Licenses we count as open source: OSI-approved software licenses, plus the Linux
+# Foundation's OpenMDW (a permissive license written for model weights and data).
+# Custom vendor licenses ("other", Llama/Gemma-style terms with use restrictions) are
+# open-weight but not open source.
+OPEN_SOURCE_LICENSES = {
+    "apache-2.0", "mit", "bsd-2-clause", "bsd-3-clause", "mpl-2.0",
+    "isc", "unlicense", "openmdw-1.0", "openmdw-1.1",
 }
 
 
@@ -113,6 +124,12 @@ def license_label(m):
     if not lic:
         return ""
     return LICENSE_LABELS.get(lic.lower(), lic)
+
+
+def is_open_source(m):
+    """True when the model's weights ship under an open-source license (see above)."""
+    lic = ((m.get("architecture") or {}).get("license") or "").strip().lower()
+    return lic in OPEN_SOURCE_LICENSES
 
 
 def ctx_label(m):
