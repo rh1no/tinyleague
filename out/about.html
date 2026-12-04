@@ -585,12 +585,12 @@ so they can be compared without re-reading forty model cards.</p>
 </ul>
 
 <h2>Decision models</h2>
-<p>Models tagged <span class="pill dec">Decision</span> are <b>System One</b> models: instead
+<p>Models tagged <span class="pill dec">D</span> are <b>System One</b> models: instead
 of writing an answer they score a fixed set of typed options (a choice, a score, or the
 probability that a statement is true) in one forward pass. They follow the same rules, with
 two differences: there is <b>no 1.5B floor</b>, because they are much smaller than LLMs, and
 <b>KV @128K and Decode do not apply</b>, because they never generate tokens. Their benchmarks
-sit in the <b>Decision</b> group, and the <b>Kind</b> filter switches between them and LLMs.</p>
+sit in the <b>Decision</b> group, and <b>Decision only</b> in the filter bar narrows every page to them.</p>
 
 <h2>Where scores come from</h2>
 <p>Every score carries a source. Priority: the model's <b>official card or tech report</b>
@@ -661,14 +661,14 @@ paint();})();
 (function(){
  var el={min:document.getElementById('fmin'),max:document.getElementById('fmax'),
    moe:document.getElementById('fmoe'),vis:document.getElementById('fvis'),
-   kind:document.getElementById('fkind'),
+   dec:document.getElementById('fdec'),
    reset:document.getElementById('freset'),count:document.getElementById('fcount')};
  if(!el.min)return;
- var st={min:'',max:'',moe:false,vis:false,kind:''};
+ var st={min:'',max:'',moe:false,vis:false,dec:false};
  try{var s=JSON.parse(localStorage.getItem('tl-filters')||'{}');
      Object.assign(st,s);}catch(e){}
  el.min.value=st.min;el.max.value=st.max;el.moe.checked=!!st.moe;el.vis.checked=!!st.vis;
- el.kind.value=st.kind||'';if(el.kind.selectedIndex<0)el.kind.value='';
+ el.dec.checked=!!st.dec;
  function apply(){
    var mn=parseFloat(el.min.value),mx=parseFloat(el.max.value),n=0;
    var rows=document.querySelectorAll('[data-params]');
@@ -678,23 +678,23 @@ paint();})();
      if(!isNaN(mx)&&p>mx)ok=false;
      if(el.moe.checked&&r.getAttribute('data-moe')!=='1')ok=false;
      if(el.vis.checked&&r.getAttribute('data-vision')!=='1')ok=false;
-     if(el.kind.value&&(r.getAttribute('data-kind')||'llm')!==el.kind.value)ok=false;
+     if(el.dec.checked&&r.getAttribute('data-decision')!=='1')ok=false;
      r.dataset.f=ok?'1':'0';
      if(ok)n++;
    }
    if(el.count){el.count.style.display=rows.length?'':'none';
      if(rows.length)el.count.textContent=n+' of '+rows.length+' models';}
-   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked,kind:el.kind.value};
+   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked,dec:el.dec.checked};
    try{localStorage.setItem('tl-filters',JSON.stringify({min:el.min.value,
-     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked,kind:el.kind.value}));}catch(e){}
+     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked,dec:el.dec.checked}));}catch(e){}
    if(window.TL_APPLY)window.TL_APPLY();
    else for(var j=0;j<rows.length;j++){rows[j].style.display=rows[j].dataset.f==='1'?'':'none';}
    document.dispatchEvent(new CustomEvent('tl:filters'));
  }
  ['input','change'].forEach(function(ev){
-   [el.min,el.max,el.moe,el.vis,el.kind].forEach(function(i){i.addEventListener(ev,apply);});});
+   [el.min,el.max,el.moe,el.vis,el.dec].forEach(function(i){i.addEventListener(ev,apply);});});
  el.reset.addEventListener('click',function(){el.min.value='';el.max.value='';
-   el.moe.checked=false;el.vis.checked=false;el.kind.value='';apply();});
+   el.moe.checked=false;el.vis.checked=false;el.dec.checked=false;apply();});
  apply();
 })();
 

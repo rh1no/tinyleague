@@ -154,10 +154,6 @@ def is_decision(m):
     return gh.model_is_decision(m)
 
 
-def kind(m):
-    return gh.model_kind(m)
-
-
 # KV cache and decode speed describe token generation; decision models answer in one
 # forward pass and never generate, so those cells are a dash rather than a blank.
 NA = "—"
@@ -201,11 +197,11 @@ def model_name(m):
 
 DEC_PILL = ('<span class="pill dec" title="Decision model: answers typed questions '
             '(choice, score, true/false probability) in one forward pass instead of '
-            'generating text">Decision</span>')
+            'generating text">D</span>')
 
 
 def badge_html(m):
-    """V / MoE / Decision badges, matching the Models table."""
+    """V / MoE / D (decision) badges, matching the Models table."""
     out = []
     if m.get("supports_vision"):
         out.append('<span class="pill v">V</span>')
@@ -246,7 +242,7 @@ def heat_class(v, lo, hi):
 
 
 def filter_bar():
-    """Params / MoE / vision / kind filter, shared by every page that lists models."""
+    """Params / MoE / vision / decision filter, shared by every page that lists models."""
     return """
 <div class="filters" id="filters">
   <span class="flabel">Filter</span>
@@ -254,8 +250,7 @@ def filter_bar():
   <label>max <input id="fmax" type="number" min="0" step="0.5" placeholder="285" aria-label="Maximum parameters (B)">B</label>
   <label><input type="checkbox" id="fmoe"> MoE only</label>
   <label><input type="checkbox" id="fvis"> Vision only</label>
-  <label>Kind <select id="fkind" class="select" aria-label="Model kind" title="LLMs generate text; decision models answer typed questions in one forward pass">
-    <option value="">All</option><option value="llm">LLMs</option><option value="decision">Decision</option></select></label>
+  <label title="Decision models answer typed questions in one forward pass instead of generating text"><input type="checkbox" id="fdec"> Decision only</label>
   <button type="button" class="icon-btn" id="freset">Reset</button>
   <span class="count" id="fcount"></span>
 </div>"""
@@ -296,14 +291,14 @@ FILTER_JS = """
 (function(){
  var el={min:document.getElementById('fmin'),max:document.getElementById('fmax'),
    moe:document.getElementById('fmoe'),vis:document.getElementById('fvis'),
-   kind:document.getElementById('fkind'),
+   dec:document.getElementById('fdec'),
    reset:document.getElementById('freset'),count:document.getElementById('fcount')};
  if(!el.min)return;
- var st={min:'',max:'',moe:false,vis:false,kind:''};
+ var st={min:'',max:'',moe:false,vis:false,dec:false};
  try{var s=JSON.parse(localStorage.getItem('tl-filters')||'{}');
      Object.assign(st,s);}catch(e){}
  el.min.value=st.min;el.max.value=st.max;el.moe.checked=!!st.moe;el.vis.checked=!!st.vis;
- el.kind.value=st.kind||'';if(el.kind.selectedIndex<0)el.kind.value='';
+ el.dec.checked=!!st.dec;
  function apply(){
    var mn=parseFloat(el.min.value),mx=parseFloat(el.max.value),n=0;
    var rows=document.querySelectorAll('[data-params]');
@@ -313,23 +308,23 @@ FILTER_JS = """
      if(!isNaN(mx)&&p>mx)ok=false;
      if(el.moe.checked&&r.getAttribute('data-moe')!=='1')ok=false;
      if(el.vis.checked&&r.getAttribute('data-vision')!=='1')ok=false;
-     if(el.kind.value&&(r.getAttribute('data-kind')||'llm')!==el.kind.value)ok=false;
+     if(el.dec.checked&&r.getAttribute('data-decision')!=='1')ok=false;
      r.dataset.f=ok?'1':'0';
      if(ok)n++;
    }
    if(el.count){el.count.style.display=rows.length?'':'none';
      if(rows.length)el.count.textContent=n+' of '+rows.length+' models';}
-   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked,kind:el.kind.value};
+   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked,dec:el.dec.checked};
    try{localStorage.setItem('tl-filters',JSON.stringify({min:el.min.value,
-     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked,kind:el.kind.value}));}catch(e){}
+     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked,dec:el.dec.checked}));}catch(e){}
    if(window.TL_APPLY)window.TL_APPLY();
    else for(var j=0;j<rows.length;j++){rows[j].style.display=rows[j].dataset.f==='1'?'':'none';}
    document.dispatchEvent(new CustomEvent('tl:filters'));
  }
  ['input','change'].forEach(function(ev){
-   [el.min,el.max,el.moe,el.vis,el.kind].forEach(function(i){i.addEventListener(ev,apply);});});
+   [el.min,el.max,el.moe,el.vis,el.dec].forEach(function(i){i.addEventListener(ev,apply);});});
  el.reset.addEventListener('click',function(){el.min.value='';el.max.value='';
-   el.moe.checked=false;el.vis.checked=false;el.kind.value='';apply();});
+   el.moe.checked=false;el.vis.checked=false;el.dec.checked=false;apply();});
  apply();
 })();
 """
@@ -571,7 +566,7 @@ def page_models():
         badges = badge_html(m).strip()
         rows.append(
             f'<tr data-name="{esc(model_name(m).lower())}" data-params="{m.get("param_count_b") or 0}"'
-            f' data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}" data-kind="{kind(m)}">'
+            f' data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}" data-decision="{1 if is_decision(m) else 0}">'
             f'<td class="name"><a href="{esc(m.get("hf_url") or "#")}" target="_blank" rel="noopener">{esc(model_name(m))}</a> {badges}</td>'
             f'<td class="num" data-sort="{m.get("param_count_b") or 0}">{params(m)}</td>'
             f'<td class="num" data-sort="{m.get("active_params_b") or m.get("param_count_b") or 0}">{active(m)}</td>'
@@ -696,18 +691,19 @@ what they measure. Each opens a leaderboard with the models that report it and t
     meta = {m["model_id"]: [m.get("param_count_b") or 0,
                             1 if mtype(m) == "moe" else 0,
                             1 if m.get("supports_vision") else 0,
-                            kind(m)] for m in MODELS}
+                            1 if is_decision(m) else 0,
+                            model_name(m)] for m in MODELS}
     js = """
 var BM=%s, MM=%s;
 (function(){
  var q=document.getElementById('q'),count=document.getElementById('count');
  function okModel(mid){
-   var f=window.TL_FILTER||{},m=MM[mid]||[0,0,0,'llm'];
+   var f=window.TL_FILTER||{},m=MM[mid]||[0,0,0,0];
    if(f.mn!=null&&!isNaN(f.mn)&&m[0]<f.mn)return false;
    if(f.mx!=null&&!isNaN(f.mx)&&m[0]>f.mx)return false;
    if(f.moe&&m[1]!==1)return false;
    if(f.vis&&m[2]!==1)return false;
-   if(f.kind&&m[3]!==f.kind)return false;
+   if(f.dec&&m[3]!==1)return false;
    return true;
  }
  function apply(){
@@ -725,7 +721,7 @@ var BM=%s, MM=%s;
          var best=list.reduce(function(a,p){return p[1]>a[1]?p:a;});
          tr.querySelector('[data-c]').textContent=list.length;
          tr.querySelector('[data-best]').textContent=Math.round(best[1]*100)/100;
-         tr.querySelector('[data-leader]').textContent=best[0].split('/').pop();
+         tr.querySelector('[data-leader]').textContent=(MM[best[0]]||[])[4]||best[0].split('/').pop();
        }
      }
      blocks[i].style.display=shown?'':'none';
@@ -759,7 +755,7 @@ def page_benchmark(bench):
                     f'title="{esc(sc.get("source") or "")}">source</a>') if src else ""
         sub = sc.get("subtask")
         body_rows.append(
-            f'<tr data-params="{m.get("param_count_b") or 0}" data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}" data-kind="{kind(m)}">'
+            f'<tr data-params="{m.get("param_count_b") or 0}" data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}" data-decision="{1 if is_decision(m) else 0}">'
             f"<td class=\"num\">{i}</td>"
             f'<td class="name"><a href="{esc(m.get("hf_url") or "#")}" target="_blank" rel="noopener">{esc(model_name(m))}</a>'
             + (f' <span class="pill">{esc(sub)}</span>' if sub else "") + "</td>"
@@ -826,7 +822,7 @@ def page_compare():
     picker = "".join(
         f'<li data-params="{m.get("param_count_b") or 0}"'
         f' data-moe="{1 if mtype(m) == "moe" else 0}"'
-        f' data-vision="{1 if m.get("supports_vision") else 0}" data-kind="{kind(m)}">'
+        f' data-vision="{1 if m.get("supports_vision") else 0}" data-decision="{1 if is_decision(m) else 0}">'
         f'<label><input type="checkbox" value="{esc(m["model_id"])}"'
         f'{" checked" if i < 3 else ""}> {esc(model_name(m))}</label>'
         f'{" " + DEC_PILL if is_decision(m) else ""}</li>'
@@ -941,7 +937,7 @@ def page_matrix():
         rows.append(
             f'<tr data-params="{m.get("param_count_b") or 0}"'
             f' data-moe="{1 if mtype(m) == "moe" else 0}"'
-            f' data-vision="{1 if m.get("supports_vision") else 0}" data-kind="{kind(m)}">' + "".join(cells) + "</tr>"
+            f' data-vision="{1 if m.get("supports_vision") else 0}" data-decision="{1 if is_decision(m) else 0}">' + "".join(cells) + "</tr>"
         )
     doms = "".join(f'<option value="{esc(d)}">{esc(d)}</option>'
                    for d in DOMAIN_ORDER if BY_DOMAIN.get(d))
@@ -1057,7 +1053,7 @@ def scatter_payload():
             "t": m.get("official_release_date"),
             "moe": 1 if mtype(m) == "moe" else 0,
             "v": 1 if m.get("supports_vision") else 0,
-            "kd": kind(m),
+            "dec": 1 if is_decision(m) else 0,
             "s": {b: SCORES[mid][b]["score"] for b in SCORES.get(mid, {})},
         })
     axes = [{"k": k, "l": l, "log": lg, "g": "Model"} for k, l, lg in SCATTER_AXES]
@@ -1187,7 +1183,7 @@ SCATTER_JS = """
      if(!isNum(m.p)||m.p<mn||m.p>mx)continue;
      if(f.moe&&!m.moe)continue;
      if(f.vis&&!m.v)continue;
-     if(f.kind&&m.kd!==f.kind)continue;
+     if(f.dec&&!m.dec)continue;
      out.push(m);
    }
    return out;
@@ -1517,12 +1513,12 @@ so they can be compared without re-reading forty model cards.</p>
 </ul>
 
 <h2>Decision models</h2>
-<p>Models tagged <span class="pill dec">Decision</span> are <b>System One</b> models: instead
+<p>Models tagged <span class="pill dec">D</span> are <b>System One</b> models: instead
 of writing an answer they score a fixed set of typed options (a choice, a score, or the
 probability that a statement is true) in one forward pass. They follow the same rules, with
 two differences: there is <b>no 1.5B floor</b>, because they are much smaller than LLMs, and
 <b>KV @128K and Decode do not apply</b>, because they never generate tokens. Their benchmarks
-sit in the <b>Decision</b> group, and the <b>Kind</b> filter switches between them and LLMs.</p>
+sit in the <b>Decision</b> group, and <b>Decision only</b> in the filter bar narrows every page to them.</p>
 
 <h2>Where scores come from</h2>
 <p>Every score carries a source. Priority: the model's <b>official card or tech report</b>
