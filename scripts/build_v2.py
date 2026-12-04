@@ -167,11 +167,6 @@ def lic(m):
     return gh.license_label(m)
 
 
-def oss(m):
-    """1 when the model is under an open-source license, else 0 (filter attribute)."""
-    return 1 if gh.is_open_source(m) else 0
-
-
 def mtype(m):
     return ((m.get("architecture") or {}).get("type") or "").lower()
 
@@ -180,18 +175,13 @@ def model_name(m):
     return m.get("display_name") or m["model_id"].split("/")[-1]
 
 
-OSS_PILL = '<span class="pill oss" title="Open-source license">OSS</span>'
-
-
 def badge_html(m):
-    """V / MoE / OSS badges, matching the Models table."""
+    """V / MoE badges, matching the Models table."""
     out = []
     if m.get("supports_vision"):
         out.append('<span class="pill v">V</span>')
     if mtype(m) == "moe":
         out.append('<span class="pill moe">MoE</span>')
-    if oss(m):
-        out.append(OSS_PILL)
     return (" " + " ".join(out)) if out else ""
 
 
@@ -233,7 +223,6 @@ def filter_bar():
   <label>max <input id="fmax" type="number" min="0" step="0.5" placeholder="285" aria-label="Maximum parameters (B)">B</label>
   <label><input type="checkbox" id="fmoe"> MoE only</label>
   <label><input type="checkbox" id="fvis"> Vision only</label>
-  <label title="Apache 2.0, MIT, OpenMDW and other open-source licenses; excludes custom vendor licenses"><input type="checkbox" id="foss"> Open source only</label>
   <button type="button" class="icon-btn" id="freset">Reset</button>
   <span class="count" id="fcount"></span>
 </div>"""
@@ -274,13 +263,12 @@ FILTER_JS = """
 (function(){
  var el={min:document.getElementById('fmin'),max:document.getElementById('fmax'),
    moe:document.getElementById('fmoe'),vis:document.getElementById('fvis'),
-   oss:document.getElementById('foss'),
    reset:document.getElementById('freset'),count:document.getElementById('fcount')};
  if(!el.min)return;
- var st={min:'',max:'',moe:false,vis:false,oss:false};
+ var st={min:'',max:'',moe:false,vis:false};
  try{var s=JSON.parse(localStorage.getItem('tl-filters')||'{}');
      Object.assign(st,s);}catch(e){}
- el.min.value=st.min;el.max.value=st.max;el.moe.checked=!!st.moe;el.vis.checked=!!st.vis;el.oss.checked=!!st.oss;
+ el.min.value=st.min;el.max.value=st.max;el.moe.checked=!!st.moe;el.vis.checked=!!st.vis;
  function apply(){
    var mn=parseFloat(el.min.value),mx=parseFloat(el.max.value),n=0;
    var rows=document.querySelectorAll('[data-params]');
@@ -290,23 +278,22 @@ FILTER_JS = """
      if(!isNaN(mx)&&p>mx)ok=false;
      if(el.moe.checked&&r.getAttribute('data-moe')!=='1')ok=false;
      if(el.vis.checked&&r.getAttribute('data-vision')!=='1')ok=false;
-     if(el.oss.checked&&r.getAttribute('data-open')!=='1')ok=false;
      r.dataset.f=ok?'1':'0';
      if(ok)n++;
    }
    if(el.count){el.count.style.display=rows.length?'':'none';
      if(rows.length)el.count.textContent=n+' of '+rows.length+' models';}
-   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked,oss:el.oss.checked};
+   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked};
    try{localStorage.setItem('tl-filters',JSON.stringify({min:el.min.value,
-     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked,oss:el.oss.checked}));}catch(e){}
+     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked}));}catch(e){}
    if(window.TL_APPLY)window.TL_APPLY();
    else for(var j=0;j<rows.length;j++){rows[j].style.display=rows[j].dataset.f==='1'?'':'none';}
    document.dispatchEvent(new CustomEvent('tl:filters'));
  }
  ['input','change'].forEach(function(ev){
-   [el.min,el.max,el.moe,el.vis,el.oss].forEach(function(i){i.addEventListener(ev,apply);});});
+   [el.min,el.max,el.moe,el.vis].forEach(function(i){i.addEventListener(ev,apply);});});
  el.reset.addEventListener('click',function(){el.min.value='';el.max.value='';
-   el.moe.checked=false;el.vis.checked=false;el.oss.checked=false;apply();});
+   el.moe.checked=false;el.vis.checked=false;apply();});
  apply();
 })();
 """
@@ -496,7 +483,6 @@ that fit your hardware.</p>
   <div class="stat"><span class="v">{len(BENCHES)}</span><span class="k">benchmarks</span></div>
   <div class="stat"><span class="v">{total_scores}</span><span class="k">data points</span></div>
   <div class="stat"><span class="v">{sum(1 for m in MODELS if m.get('supports_vision'))}</span><span class="k">with vision</span></div>
-  <div class="stat"><span class="v">{sum(oss(m) for m in MODELS)}</span><span class="k">open source</span></div>
 </div>
 
 <h2>Browse</h2>
@@ -550,12 +536,10 @@ def page_models():
         if m.get("supports_vision"):
             badges += '<span class="pill v">V</span> '
         if t == "moe":
-            badges += '<span class="pill moe">MoE</span> '
-        if oss(m):
-            badges += OSS_PILL
+            badges += '<span class="pill moe">MoE</span>'
         rows.append(
             f'<tr data-name="{esc(model_name(m).lower())}" data-params="{m.get("param_count_b") or 0}"'
-            f' data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}" data-open="{oss(m)}">'
+            f' data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}">'
             f'<td class="name"><a href="{esc(m.get("hf_url") or "#")}" target="_blank" rel="noopener">{esc(model_name(m))}</a> {badges}</td>'
             f'<td class="num" data-sort="{m.get("param_count_b") or 0}">{params(m)}</td>'
             f'<td class="num" data-sort="{m.get("active_params_b") or m.get("param_count_b") or 0}">{active(m)}</td>'
@@ -679,19 +663,17 @@ what they measure. Each opens a leaderboard with the models that report it and t
         entries[b] = [[mid, SCORES[mid][b]["score"]] for mid in SCORES if b in SCORES[mid]]
     meta = {m["model_id"]: [m.get("param_count_b") or 0,
                             1 if mtype(m) == "moe" else 0,
-                            1 if m.get("supports_vision") else 0,
-                            oss(m)] for m in MODELS}
+                            1 if m.get("supports_vision") else 0] for m in MODELS}
     js = """
 var BM=%s, MM=%s;
 (function(){
  var q=document.getElementById('q'),count=document.getElementById('count');
  function okModel(mid){
-   var f=window.TL_FILTER||{},m=MM[mid]||[0,0,0,0];
+   var f=window.TL_FILTER||{},m=MM[mid]||[0,0,0];
    if(f.mn!=null&&!isNaN(f.mn)&&m[0]<f.mn)return false;
    if(f.mx!=null&&!isNaN(f.mx)&&m[0]>f.mx)return false;
    if(f.moe&&m[1]!==1)return false;
    if(f.vis&&m[2]!==1)return false;
-   if(f.oss&&m[3]!==1)return false;
    return true;
  }
  function apply(){
@@ -743,7 +725,7 @@ def page_benchmark(bench):
                     f'title="{esc(sc.get("source") or "")}">source</a>') if src else ""
         sub = sc.get("subtask")
         body_rows.append(
-            f'<tr data-params="{m.get("param_count_b") or 0}" data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}" data-open="{oss(m)}">'
+            f'<tr data-params="{m.get("param_count_b") or 0}" data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}">'
             f"<td class=\"num\">{i}</td>"
             f'<td class="name"><a href="{esc(m.get("hf_url") or "#")}" target="_blank" rel="noopener">{esc(model_name(m))}</a>'
             + (f' <span class="pill">{esc(sub)}</span>' if sub else "") + "</td>"
@@ -805,7 +787,7 @@ def page_compare():
     picker = "".join(
         f'<li data-params="{m.get("param_count_b") or 0}"'
         f' data-moe="{1 if mtype(m) == "moe" else 0}"'
-        f' data-vision="{1 if m.get("supports_vision") else 0}" data-open="{oss(m)}">'
+        f' data-vision="{1 if m.get("supports_vision") else 0}">'
         f'<label><input type="checkbox" value="{esc(m["model_id"])}"'
         f'{" checked" if i < 3 else ""}> {esc(model_name(m))}</label></li>'
         for i, m in enumerate(MODELS)
@@ -911,7 +893,7 @@ def page_matrix():
         rows.append(
             f'<tr data-params="{m.get("param_count_b") or 0}"'
             f' data-moe="{1 if mtype(m) == "moe" else 0}"'
-            f' data-vision="{1 if m.get("supports_vision") else 0}" data-open="{oss(m)}">' + "".join(cells) + "</tr>"
+            f' data-vision="{1 if m.get("supports_vision") else 0}">' + "".join(cells) + "</tr>"
         )
     doms = "".join(f'<option value="{esc(d)}">{esc(d)}</option>'
                    for d in DOMAIN_ORDER if BY_DOMAIN.get(d))
@@ -1019,7 +1001,6 @@ def scatter_payload():
             "t": m.get("official_release_date"),
             "moe": 1 if mtype(m) == "moe" else 0,
             "v": 1 if m.get("supports_vision") else 0,
-            "o": oss(m),
             "s": {b: SCORES[mid][b]["score"] for b in SCORES.get(mid, {})},
         })
     axes = [{"k": k, "l": l, "log": lg, "g": "Model"} for k, l, lg in SCATTER_AXES]
@@ -1149,7 +1130,6 @@ SCATTER_JS = """
      if(!isNum(m.p)||m.p<mn||m.p>mx)continue;
      if(f.moe&&!m.moe)continue;
      if(f.vis&&!m.v)continue;
-     if(f.oss&&!m.o)continue;
      out.push(m);
    }
    return out;
