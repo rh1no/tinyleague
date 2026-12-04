@@ -1,5 +1,9 @@
 [
   {
+    "date": "4 Dec 2026",
+    "text": "Added a Decision models page for open-weight System One models (Intern-Decision, Laya) with JEVal and vendor scores."
+  },
+  {
     "date": "27 Nov 2026",
     "text": "Added Surogate3.7-35B-A3B (36B MoE, 3B active, agentic, vision)."
   },

@@ -20,6 +20,8 @@ benchmarks as of 2026-11-27.
 - https://tinyleague.org/benchmarks.html: every benchmark grouped by domain, with coverage and leader.
 - https://tinyleague.org/benchmarks/<slug>.html: one leaderboard per benchmark.
 - https://tinyleague.org/compare.html: side-by-side comparison of up to five models.
+- https://tinyleague.org/decision.html: open-weight System One decision models (Jev-style), tracked
+  separately with their own benchmark suites (JEVal, Intern-Decision suite, Laya card).
 
 ## Notes
 

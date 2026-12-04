@@ -326,7 +326,8 @@ NAV = [("home", "Home", "index.html"), ("models", "Models", "models.html"),
        ("scores", "Scores", [("table", "Matrix", "matrix.html"),
                              ("scatter", "Scatter", "scatter.html")]),
        ("bench", "Benchmarks", "benchmarks.html"),
-       ("compare", "Compare", "compare.html"), ("about", "About", "about.html")]
+       ("compare", "Compare", "compare.html"), ("decision", "Decision", "decision.html"),
+       ("about", "About", "about.html")]
 
 CARET = ('<svg class="caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">'
          '<path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" '
@@ -1547,6 +1548,125 @@ def build_og():
     return None
 
 
+# --------------------------------------------------------------------------
+# decision models (System One): a separate roster with its own suites
+
+DECISION = gh.load("decision_models.json")
+
+
+def _dec_check():
+    """Every suite row must point at a roster model or a reference row."""
+    known = {m["model_id"] for m in DECISION["models"]} | {r["id"] for r in DECISION["reference"]}
+    for su in DECISION["suites"]:
+        keys = {k["key"] for k in su["metrics"]}
+        for r in su["rows"]:
+            if r["id"] not in known:
+                sys.exit("decision_models.json: suite %s row %s is not in the roster" % (su["id"], r["id"]))
+            bad = set(r["scores"]) - keys
+            if bad:
+                sys.exit("decision_models.json: suite %s row %s has unknown metrics %s" % (su["id"], r["id"], bad))
+
+
+def page_decision():
+    _dec_check()
+    by_id = {m["model_id"]: m for m in DECISION["models"]}
+    ref = {r["id"]: r for r in DECISION["reference"]}
+
+    roster = "".join(
+        f'<tr><td class="name"><a href="{esc(m["hf_url"])}" target="_blank" rel="noopener">{esc(m["display_name"])}</a>'
+        + (' <span class="pill v">V</span>' if "vision" in (m.get("modalities") or []) else "")
+        + f'</td><td>{esc(m["org"])}</td>'
+        f'<td class="num" title="{esc(m.get("param_count_note") or "")}">{gh.fmt(m["param_count_b"])}B</td>'
+        f'<td>{esc(m.get("backbone") or "")}</td>'
+        f'<td>{esc(gh.license_label({"architecture": {"license": m.get("license")}}))}</td>'
+        f'<td class="num">{esc(m.get("official_release_date") or "—")}</td>'
+        f'<td class="small muted">{esc(m.get("notes") or "")}</td></tr>'
+        for m in DECISION["models"]
+    )
+
+    def fmt(v):
+        return "%g" % v
+
+    suites = []
+    for su in DECISION["suites"]:
+        mets = su["metrics"]
+        # heat is scaled over the open models only, so the closed reference doesn't set the scale
+        rng = {}
+        for k in mets:
+            vals = [r["scores"][k["key"]] for r in su["rows"]
+                    if k["key"] in r["scores"] and r["id"] in by_id]
+            rng[k["key"]] = (min(vals), max(vals)) if vals else (0, 0)
+        head = "".join(f'<th class="num">{esc(k["label"])}{" ↓" if k["lower_better"] else ""}</th>' for k in mets)
+        body = []
+        for r in su["rows"]:
+            is_ref = r["id"] in ref
+            if is_ref:
+                name = (f'<span class="muted">{esc(ref[r["id"]]["display_name"])}</span> '
+                        f'<span class="pill" title="{esc(ref[r["id"]]["note"])}">closed · reference</span>')
+            else:
+                m = by_id[r["id"]]
+                name = f'<a href="{esc(m["hf_url"])}" target="_blank" rel="noopener">{esc(m["display_name"])}</a>'
+            if r.get("note"):
+                name += f' <span class="pill" title="{esc(r["note"])}">note</span>'
+            cells = []
+            for k in mets:
+                v = r["scores"].get(k["key"])
+                if v is None:
+                    cells.append('<td class="num muted">—</td>')
+                elif is_ref:
+                    cells.append(f'<td class="num muted">{fmt(v)}</td>')
+                else:
+                    lo, hi = rng[k["key"]]
+                    hc = heat_class(-v, -hi, -lo) if k["lower_better"] else heat_class(v, lo, hi)
+                    cells.append(f'<td class="num c {hc}">{fmt(v)}</td>')
+            body.append(f'<tr><td class="name">{name}</td>{"".join(cells)}</tr>')
+        notes = "".join(
+            f'<li><b>{esc(ref[r["id"]]["display_name"] if r["id"] in ref else by_id[r["id"]]["display_name"])}:</b> {esc(r["note"])}</li>'
+            for r in su["rows"] if r.get("note"))
+        suites.append(f"""
+<h2 id="{esc(su["id"])}">{esc(su["name"])}</h2>
+<p class="small muted">{esc(su["who"])} · <a href="{esc(su["source_url"])}" target="_blank" rel="noopener">source</a><br>{esc(su["description"])}</p>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Model</th>{head}</tr></thead>
+<tbody>{"".join(body)}</tbody>
+</table></div>
+{f'<ul class="small muted">{notes}</ul>' if notes else ""}""")
+
+    excluded = "".join(
+        f'<li><a href="{esc(x["url"])}" target="_blank" rel="noopener">{esc(x["name"])}</a> '
+        f'<span class="muted">({esc(x["org"])})</span>: {esc(x["reason"])}</li>'
+        for x in DECISION["excluded"]
+    )
+    crit = DECISION["criteria"]
+    body = f"""
+<h1>Decision models</h1>
+<p class="lede">Open-weight <b>System One</b> models: instead of writing an answer, they score a
+fixed set of typed options (a choice, a score, or the probability a statement is true) in a
+single forward pass and return calibrated probabilities. Jev popularised the idea as a hosted
+API; these are the open releases.</p>
+
+<h2>Roster</h2>
+<div class="tbl-wrap"><table class="tbl">
+<thead><tr><th>Model</th><th>Org</th><th class="num">Params</th><th>Backbone</th>
+<th>License</th><th class="num">Released</th><th>Notes</th></tr></thead>
+<tbody>{roster}</tbody>
+</table></div>
+<p class="small muted" style="margin-top:10px">{esc(crit["official_only"])} {esc(crit["params"])}
+{esc(crit["open_weights"])}</p>
+
+{"".join(suites)}
+
+<p class="small muted" style="margin-top:14px">{esc(crit["scores"])} Colour is scaled within each
+column over the open models; ↓ marks calibration metrics where lower is better.</p>
+
+<h2>Not listed</h2>
+<ul class="small">{excluded}</ul>
+"""
+    return layout("Decision models — Tiny League", body, "decision",
+                  desc="Open-weight System One decision models (Jev-style) and their benchmark scores.",
+                  path="decision.html")
+
+
 def main():
     import shutil
     og_tmp = build_og()
@@ -1564,6 +1684,7 @@ def main():
     written.append(("matrix.html", write("matrix.html", page_matrix())))
     written.append(("scatter.html", write("scatter.html", page_scatter())))
     written.append(("compare.html", write("compare.html", page_compare())))
+    written.append(("decision.html", write("decision.html", page_decision())))
     written.append(("about.html", write("about.html", page_about())))
     n = 0
     for b in BENCHES:
@@ -1574,7 +1695,7 @@ def main():
         print("  %-20s %7d bytes" % (name, size))
     # crawler + social artefacts, same set the v1 build ships
     pages = ["index.html", "models.html", "matrix.html", "scatter.html", "benchmarks.html",
-             "compare.html", "about.html"]
+             "compare.html", "decision.html", "about.html"]
     pages += ["benchmarks/%s.html" % BENCH_SLUG[b] for b in BENCHES]
     write("feed.xml", build_feed())
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE)
@@ -1608,6 +1729,8 @@ benchmarks as of {lastmod}.
 - {SITE}benchmarks.html: every benchmark grouped by domain, with coverage and leader.
 - {SITE}benchmarks/<slug>.html: one leaderboard per benchmark.
 - {SITE}compare.html: side-by-side comparison of up to five models.
+- {SITE}decision.html: open-weight System One decision models (Jev-style), tracked
+  separately with their own benchmark suites (JEVal, Intern-Decision suite, Laya card).
 
 ## Notes
 
