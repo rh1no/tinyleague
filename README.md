@@ -13,6 +13,10 @@ support comparisons, tables, and charts.
   finetune / merge / abliterated / uncensored re-uploads.
 - **Current version preferred:** a newer release supersedes an older one of the same
   family/size, though two closely-timed releases can both appear.
+- **Decision models** (`"kind": "decision"` in `data/models.json`) are System One models:
+  they answer typed questions (a choice, a score, a true/false probability) in one forward
+  pass and never generate text. They follow the same rules except that their floor is
+  `decision_min_params_b` (0.1B) and they carry no `kv_cache` / `perf` blocks.
 
 ## Source-of-truth policy
 Every score carries a `source` (keyed into `data/sources.json`) and, where possible,

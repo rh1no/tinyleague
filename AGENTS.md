@@ -45,6 +45,19 @@ read from `scripts/web/style.css` and the layout from `scripts/web/v2.css`.
   many shared benchmarks it would contribute and which. This is a judgment gate, not a
   hard rule: the user may still want it.
 - **≥ 20 models**, and always include the **Ornith**, **Ling** and **Spark X** families.
+- **Decision models (`"kind": "decision"`).** System One models that answer typed questions
+  (choice / score / true-false probability) in one forward pass and never generate text
+  (Jev-style; e.g. `internlm/Intern-Decision-4B`, `convaiinnovations/laya`). They live in
+  the same roster and pipeline with two differences: the floor is
+  `decision_min_params_b` (0.1B) instead of `min_params_b`, and they carry **no**
+  `kv_cache` / `perf` blocks (`kv_cache.py` and `perf.py` skip them, `validate.py` rejects
+  the blocks). Add one with `scripts/add_model.py --kind decision <id>` and skip the
+  kv/perf step. Hosted-only models (Jev itself) and community reproductions stay out. AA
+  does not cover them, so the AA cross-check is a `gaps` note. Scores another vendor or
+  paper measured for the model use `vendor-comparison-table` / `independent-paper` and
+  never override the model's own card. **Calibration metrics (ECE, Brier) are not
+  recorded yet**: they are lower-is-better and every score view assumes higher is better;
+  note them in `gaps`.
 
 ## Source-of-truth policy (for SCORES)
 Priority: **official HF model card / tech report first** → Artificial Analysis /

@@ -77,6 +77,10 @@ def fmt(v):
     return str(v)
 
 
+def is_decision(m):
+    return (m.get("kind") or "llm").lower() == "decision"
+
+
 def main():
     issues = []
     models_schema = load_json(os.path.join(SCHEMA, "models.schema.json"))
@@ -102,6 +106,9 @@ def main():
     cutoff = crit.get("cutoff_date") or meta.get("cutoff_date")
     min_b = crit.get("min_params_b", meta.get("min_params_b", 4))
     max_b = crit.get("max_params_b", meta.get("max_params_b", 285))
+    # kind=decision models (System One: typed answers, no text generation) are far
+    # smaller than LLMs, so they get their own floor; every other rule is shared.
+    dec_min_b = crit.get("decision_min_params_b", meta.get("decision_min_params_b", 0.1))
     param_exemptions = set(
         list(crit.get("param_exemptions", [])) + list(meta.get("param_exemptions", []))
     )
@@ -160,10 +167,11 @@ def main():
     for m in models:
         mid = m.get("model_id", "?")
         pc = m.get("param_count_b")
+        lo_b = dec_min_b if is_decision(m) else min_b
         if mid not in param_exemptions and (
-            not isinstance(pc, (int, float)) or pc < min_b or pc > max_b
+            not isinstance(pc, (int, float)) or pc < lo_b or pc > max_b
         ):
-            biz_issues.append("%s: param_count_b=%r outside [%s, %s]" % (mid, pc, min_b, max_b))
+            biz_issues.append("%s: param_count_b=%r outside [%s, %s]" % (mid, pc, lo_b, max_b))
         rd = m.get("official_release_date")
         rdate = parse_date(rd)
         if rdate is None:
@@ -187,6 +195,11 @@ def main():
     derived_issues = []
     for m in models:
         mid = m.get("model_id", "?")
+        if is_decision(m):
+            # no token generation: there is no KV cache to grow and no decode speed
+            if m.get("kv_cache") or m.get("perf"):
+                derived_issues.append("%s: kind=decision must not carry kv_cache/perf" % mid)
+            continue
         kv = m.get("kv_cache") or {}
         if not isinstance(kv.get("gib_at_ref_ctx"), (int, float)):
             derived_issues.append("%s: missing kv_cache — run scripts/kv_cache.py --verify --apply" % mid)
@@ -224,8 +237,8 @@ def main():
 
     benches = sorted(bench_coverage, key=lambda b: (-bench_coverage[b], b))
 
-    print("\n[models] %d models in models.json; %d score records in scores.json"
-          % (len(models), len(records)))
+    print("\n[models] %d models in models.json (%d decision); %d score records in scores.json"
+          % (len(models), sum(1 for m in models if is_decision(m)), len(records)))
     print("[schemas] models.json, scores.json, %s%d raw record(s) checked"
           % ("changelog.json, " if changelog_present else "", raw_checked))
     print("[rules] %d violation(s)" % len(biz_issues))

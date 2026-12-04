@@ -811,7 +811,10 @@ def main():
 
     doc = json.load(open(MODELS_PATH, encoding="utf-8"))
     roster = doc["models"]
-    targets = [m for m in roster if not args.models or m["model_id"] in args.models]
+    # kind=decision models never generate tokens, so they have no KV cache to size
+    targets = [m for m in roster
+               if (m.get("kind") or "llm") != "decision"
+               and (not args.models or m["model_id"] in args.models)]
     if not targets:
         print("no matching models"); return 1
 

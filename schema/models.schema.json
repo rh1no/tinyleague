@@ -10,6 +10,7 @@
         "cutoff_date": { "type": "string", "format": "date" },
         "min_params_b": { "type": "number" },
         "max_params_b": { "type": "number" },
+        "decision_min_params_b": { "type": "number", "description": "parameter floor (B) for kind=decision models, which sit well below min_params_b" },
         "max_age_months": { "type": "number" },
         "min_models": { "type": "integer" },
         "official_only": { "type": "boolean" },
@@ -40,6 +41,7 @@
       "properties": {
         "model_id": { "type": "string", "description": "HF repo id, e.g. org/name" },
         "display_name": { "type": "string" },
+        "kind": { "type": "string", "enum": ["llm", "decision"], "default": "llm", "description": "llm = text-generating model (default when absent); decision = System One decision model that answers typed questions (choice / score / true-false probability) in one forward pass and never generates text. Decision models use criteria.decision_min_params_b as their floor and carry no kv_cache / perf blocks. Shown as a Decision badge." },
         "org": { "type": "string", "description": "developer org / author" },
         "family": { "type": "string", "description": "model family, e.g. DeepSeek-V, Qwen3.6, Ling" },
         "param_count_b": { "type": "number", "description": "total parameters in billions" },
@@ -52,7 +54,7 @@
         "architecture": {
           "type": "object",
           "properties": {
-            "type": { "type": "string", "enum": ["dense", "moe", "hybrid", "other", "unknown"] },
+            "type": { "type": "string", "enum": ["dense", "moe", "hybrid", "encoder", "other", "unknown"] },
             "experts": { "type": "integer" },
             "active_experts": { "type": "integer" },
             "context_length": { "type": "integer" },

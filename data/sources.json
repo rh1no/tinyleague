@@ -36,6 +36,15 @@
       "notes": "Official company blog or launch page."
     },
     {
+      "key": "independent-paper",
+      "name": "Independent paper / third-party evaluation",
+      "type": "tech-report",
+      "url": "https://arxiv.org/",
+      "reliability": "medium",
+      "priority": 2,
+      "notes": "A paper by authors other than the model's developer that evaluates the model on a public benchmark under one harness (e.g. JEVal for decision models). Fills gaps; never overrides the developer's own card for the same benchmark."
+    },
+    {
       "key": "vendor-comparison-table",
       "name": "Another vendor's comparison table",
       "type": "website",

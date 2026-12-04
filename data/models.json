@@ -17,7 +17,8 @@
     ],
     "age_exemptions": [
       "google/gemma-4-26B-A4B-it"
-    ]
+    ],
+    "decision_min_params_b": 0.1
   },
   "models": [
     {
