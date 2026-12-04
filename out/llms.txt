@@ -1,14 +1,14 @@
 # Tiny League
 
-> Benchmark scores for 45 recent small open-weight models (1.5B to 285B,
-> official weights only, current versions), with 117 benchmarks, a
+> Benchmark scores for 49 recent small open-weight models (1.5B to 285B,
+> official weights only, current versions), with 125 benchmarks, a
 > sortable scores matrix and scatter charts, and each model's derived KV-cache cost
 > at 128K tokens.
 
 Tiny League is a curated league table of benchmark scores for small open-weight
 language models. Scope: 1.5B to 285B total parameters, official developer-org
-weights only, current versions only. 45 models and 117
-benchmarks as of 2026-11-27.
+weights only, current versions only. 49 models and 125
+benchmarks as of 2026-12-04.
 
 ## Sections
 
@@ -20,8 +20,6 @@ benchmarks as of 2026-11-27.
 - https://tinyleague.org/benchmarks.html: every benchmark grouped by domain, with coverage and leader.
 - https://tinyleague.org/benchmarks/<slug>.html: one leaderboard per benchmark.
 - https://tinyleague.org/compare.html: side-by-side comparison of up to five models.
-- https://tinyleague.org/decision.html: open-weight System One decision models (Jev-style), tracked
-  separately with their own benchmark suites (JEVal, Intern-Decision suite, Laya card).
 
 ## Notes
 
@@ -29,3 +27,6 @@ benchmarks as of 2026-11-27.
   against the released weights; it is not a benchmark.
 - Decode speed is an estimate for one RTX 4090 at 50% of its bandwidth.
 - Missing values are absent, never estimated. Versions are never pooled.
+- 4 of the models are decision models (System One: typed
+  answers in one forward pass, no text generation). They are exempt from the 1.5B floor,
+  have no KV-cache or decode-speed figures, and report the Decision benchmark group.

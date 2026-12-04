@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Decision models — Tiny League</title>
-<meta name="description" content="Open-weight System One decision models (Jev-style) and their benchmark scores.">
-<link rel="canonical" href="https://tinyleague.org/decision.html">
+<title>ToolACE — Tiny League</title>
+<meta name="description" content="ToolACE scores across small open-weight models.">
+<link rel="canonical" href="https://tinyleague.org/benchmarks/toolace.html">
 <link rel="alternate" type="application/rss+xml" title="Tiny League changelog" href="https://tinyleague.org/feed.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Tiny League">
-<meta property="og:title" content="Decision models — Tiny League">
-<meta property="og:description" content="Open-weight System One decision models (Jev-style) and their benchmark scores.">
-<meta property="og:url" content="https://tinyleague.org/decision.html">
+<meta property="og:title" content="ToolACE — Tiny League">
+<meta property="og:description" content="ToolACE scores across small open-weight models.">
+<meta property="og:url" content="https://tinyleague.org/benchmarks/toolace.html">
 <meta property="og:image" content="https://tinyleague.org/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>
@@ -423,6 +423,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
         background: var(--line-2); color: var(--ink-2); }
 .pill.v { background: var(--good-bg); color: var(--good); }
 .pill.moe { background: var(--accent-soft); color: var(--accent-dark); }
+.pill.dec { background: var(--ink-2); color: var(--surface); }
 .pill.domain { background: var(--accent-soft-2); color: var(--accent-dark); text-transform: none; }
 .best { font-weight: 700; color: var(--good); }
 .tbl td a { text-decoration: underline; text-decoration-color: var(--line); }
@@ -551,8 +552,8 @@ footer a { color: var(--accent-dark); }
 </head>
 <body>
 <header class="topbar"><div class="inner">
-  <a class="brand" href="index.html"><span aria-hidden="true">🏆</span><span>Tiny League</span></a>
-  <nav class="nav" id="nav" aria-label="Sections"><a href="index.html">Home</a><a href="models.html">Models</a><div class="navgrp"><button class="navbtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="navmenu-scores">Scores<svg class="caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="navmenu" id="navmenu-scores" role="menu"><a role="menuitem" href="matrix.html">Matrix</a><a role="menuitem" href="scatter.html">Scatter</a></div></div><a href="benchmarks.html">Benchmarks</a><a href="compare.html">Compare</a><a href="decision.html" aria-current="page">Decision</a><a href="about.html">About</a></nav>
+  <a class="brand" href="../index.html"><span aria-hidden="true">🏆</span><span>Tiny League</span></a>
+  <nav class="nav" id="nav" aria-label="Sections"><a href="../index.html">Home</a><a href="../models.html">Models</a><div class="navgrp"><button class="navbtn" type="button" aria-expanded="false" aria-haspopup="true" aria-controls="navmenu-scores">Scores<svg class="caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="navmenu" id="navmenu-scores" role="menu"><a role="menuitem" href="../matrix.html">Matrix</a><a role="menuitem" href="../scatter.html">Scatter</a></div></div><a href="../benchmarks.html" aria-current="page">Benchmarks</a><a href="../compare.html">Compare</a><a href="../about.html">About</a></nav>
   <div class="actions">
     <a class="icon-btn" href="https://github.com/nunodonato/tinyleague" target="_blank" rel="noopener noreferrer" title="Source on GitHub"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg><span class="label">GitHub</span></a>
     <a class="icon-btn discord" href="https://discord.gg/DQ6E6eJZVJ" target="_blank" rel="noopener noreferrer" title="Join the Discord"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.211.375-.445.865-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.058a.082.082 0 0 0 .031.056 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028 14.09 14.09 0 0 0 1.226-1.994.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .078-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/></svg><span class="label">Discord</span></a>
@@ -570,54 +571,34 @@ footer a { color: var(--accent-dark); }
 </div></header>
 <main class="wrap">
 
-<h1>Decision models</h1>
-<p class="lede">Open-weight <b>System One</b> models: instead of writing an answer, they score a
-fixed set of typed options (a choice, a score, or the probability a statement is true) in a
-single forward pass and return calibrated probabilities. Jev popularised the idea as a hosted
-API; these are the open releases.</p>
+<div class="crumb"><a href="../index.html">Home</a> / <a href="../benchmarks.html">Benchmarks</a> / Decision</div>
+<h1>ToolACE <span class="pill domain">Decision</span></h1>
+<p class="lede">4 of 4 tracked decision models report a score for this benchmark.</p>
 
-<h2>Roster</h2>
-<div class="tbl-wrap"><table class="tbl">
-<thead><tr><th>Model</th><th>Org</th><th class="num">Params</th><th>Backbone</th>
-<th>License</th><th class="num">Released</th><th>Notes</th></tr></thead>
-<tbody><tr><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-4B" target="_blank" rel="noopener">Intern-Decision-4B</a> <span class="pill v">V</span></td><td>InternLM (Shanghai AI Lab)</td><td class="num" title="~4.54B BF16 incl. vision tower; 4B Qwen3.5 backbone">4.5B</td><td>Qwen3.5-4B (finetune, multimodal)</td><td>Apache 2.0</td><td class="num">2026-09-26</td><td class="small muted">Scores a schema of named questions in one forward pass; never calls generate(). Wrapper caps input at 8,192 tokens.</td></tr><tr><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-2B" target="_blank" rel="noopener">Intern-Decision-2B</a> <span class="pill v">V</span></td><td>InternLM (Shanghai AI Lab)</td><td class="num" title="2B Qwen3.5 backbone">2B</td><td>Qwen3.5-2B (finetune, multimodal)</td><td>Apache 2.0</td><td class="num">2026-09-26</td><td class="small muted"></td></tr><tr><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-0.8B" target="_blank" rel="noopener">Intern-Decision-0.8B</a> <span class="pill v">V</span></td><td>InternLM (Shanghai AI Lab)</td><td class="num" title="0.8B Qwen3.5 backbone; HF lists 0.9B">0.9B</td><td>Qwen3.5-0.8B (finetune, multimodal)</td><td>Apache 2.0</td><td class="num">2026-09-26</td><td class="small muted"></td></tr><tr><td class="name"><a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">Laya</a></td><td>Embedding Space (convaiinnovations)</td><td class="num" title="421M, ModernBERT-large encoder + decision head">0.4B</td><td>ModernBERT-large (encoder)</td><td>Apache 2.0</td><td class="num">—</td><td class="small muted">English base checkpoint; near chance on typed decisions zero-shot. Trained with RLCD (proper-scoring-rule rewards). ~35 ms per question on a T4.</td></tr><tr><td class="name"><a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">Laya typed-decisions</a></td><td>Embedding Space (convaiinnovations)</td><td class="num" title="421M, ModernBERT-large">0.4B</td><td>ModernBERT-large (encoder)</td><td>Apache 2.0</td><td class="num">—</td><td class="small muted">Fine-tuned on four typed-decision workflows. Listed on the Laya model card.</td></tr><tr><td class="name"><a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">Laya multilingual</a></td><td>Embedding Space (convaiinnovations)</td><td class="num" title="322M, mmBERT-base">0.3B</td><td>mmBERT-base (encoder)</td><td>Apache 2.0</td><td class="num">—</td><td class="small muted">100+ languages, 1,024 context (up to 8,192). Listed on the Laya model card.</td></tr></tbody>
+
+<div class="filters" id="filters">
+  <span class="flabel">Filter</span>
+  <label>min <input id="fmin" type="number" min="0" step="0.5" placeholder="1.5" aria-label="Minimum parameters (B)">B</label>
+  <label>max <input id="fmax" type="number" min="0" step="0.5" placeholder="285" aria-label="Maximum parameters (B)">B</label>
+  <label><input type="checkbox" id="fmoe"> MoE only</label>
+  <label><input type="checkbox" id="fvis"> Vision only</label>
+  <label>Kind <select id="fkind" class="select" aria-label="Model kind" title="LLMs generate text; decision models answer typed questions in one forward pass">
+    <option value="">All</option><option value="llm">LLMs</option><option value="decision">Decision</option></select></label>
+  <button type="button" class="icon-btn" id="freset">Reset</button>
+  <span class="count" id="fcount"></span>
+</div>
+<div class="tbl-wrap" style="margin-top:14px"><table class="tbl">
+<thead><tr><th class="num">#</th><th>Model</th><th class="num">Score</th>
+<th class="num">Params</th><th class="num">KV @128K</th><th class="num">Decode</th><th>Source</th></tr></thead>
+<tbody><tr data-params="4.5" data-moe="0" data-vision="1" data-kind="decision"><td class="num">1</td><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-4B" target="_blank" rel="noopener">Intern-Decision-4B</a> <span class="pill">310 decisions, tool selection</span></td><td class="num best">96.45</td><td class="num">4.5B</td><td class="num">—</td><td class="num">—</td><td class="small"><a href="https://huggingface.co/internlm/Intern-Decision-4B" target="_blank" rel="noopener" title="huggingface-model-card">source</a></td></tr><tr data-params="2.2" data-moe="0" data-vision="1" data-kind="decision"><td class="num">2</td><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-2B" target="_blank" rel="noopener">Intern-Decision-2B</a> <span class="pill">310 decisions, tool selection</span></td><td class="num best">96.45</td><td class="num">2.2B</td><td class="num">—</td><td class="num">—</td><td class="small"><a href="https://huggingface.co/internlm/Intern-Decision-2B" target="_blank" rel="noopener" title="huggingface-model-card">source</a></td></tr><tr data-params="0.85" data-moe="0" data-vision="1" data-kind="decision"><td class="num">3</td><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-0.8B" target="_blank" rel="noopener">Intern-Decision-0.8B</a> <span class="pill">310 decisions, tool selection</span></td><td class="num">94.52</td><td class="num">850M</td><td class="num">—</td><td class="num">—</td><td class="small"><a href="https://huggingface.co/internlm/Intern-Decision-0.8B" target="_blank" rel="noopener" title="huggingface-model-card">source</a></td></tr><tr data-params="0.42" data-moe="0" data-vision="0" data-kind="decision"><td class="num">4</td><td class="name"><a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">Laya</a> <span class="pill">310 decisions, tool selection</span></td><td class="num">63.87</td><td class="num">420M</td><td class="num">—</td><td class="num">—</td><td class="small"><a href="https://huggingface.co/internlm/Intern-Decision-4B" target="_blank" rel="noopener" title="vendor-comparison-table">source</a></td></tr></tbody>
 </table></div>
-<p class="small muted" style="margin-top:10px">Repo owned by the developer organisation. Community reproductions (LoRA finetunes, personal-account re-implementations) are excluded, as are GGUF/quantised re-uploads. Any size: most decision models are well below the 1.5B floor of the LLM roster.
-Weights downloadable from Hugging Face under an open-source license (Apache 2.0, MIT, ...). Hosted-only models such as Jev appear only as a reference row.</p>
-
-
-<h2 id="jeval">JEVal</h2>
-<p class="small muted">Independent: Lin et al., &quot;General Decision Models: Benchmarking and Insights Beyond Jev&quot; · <a href="https://arxiv.org/abs/2610.03935" target="_blank" rel="noopener">source</a><br>10,938 choice and true/false (noul) questions. Accuracy plus calibration.</p>
-<div class="tbl-wrap"><table class="tbl">
-<thead><tr><th>Model</th><th class="num">Accuracy %</th><th class="num">ECE ↓</th><th class="num">Brier ↓</th></tr></thead>
-<tbody><tr><td class="name"><span class="muted">Jev 1.13</span> <span class="pill" title="Hosted API, weights not released. Shown for comparison only.">closed · reference</span></td><td class="num muted">78.38</td><td class="num muted">0.0532</td><td class="num muted">0.287</td></tr><tr><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-4B" target="_blank" rel="noopener">Intern-Decision-4B</a></td><td class="num c h20">70.74</td><td class="num c h20">0.0152</td><td class="num c h20">0.399</td></tr><tr><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-2B" target="_blank" rel="noopener">Intern-Decision-2B</a></td><td class="num c h13">55.72</td><td class="num c h19">0.0214</td><td class="num c h13">0.553</td></tr><tr><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-0.8B" target="_blank" rel="noopener">Intern-Decision-0.8B</a></td><td class="num c h10">47.71</td><td class="num c h16">0.0635</td><td class="num c h9">0.643</td></tr><tr><td class="name"><a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">Laya</a> <span class="pill" title="Paper says &quot;Laya&quot; without naming the checkpoint; assumed to be the base checkpoint.">note</span></td><td class="num c h0">26.3</td><td class="num c h0">0.2485</td><td class="num c h0">0.833</td></tr></tbody>
-</table></div>
-<ul class="small muted"><li><b>Laya:</b> Paper says &quot;Laya&quot; without naming the checkpoint; assumed to be the base checkpoint.</li></ul>
-<h2 id="intern-card">Intern-Decision suite</h2>
-<p class="small muted">Run by InternLM on its own harness (vendor-reported, includes competitors) · <a href="https://huggingface.co/internlm/Intern-Decision-4B" target="_blank" rel="noopener">source</a><br>Seven evaluation sets from the Intern-Decision model card; accuracy %, plus Brier and ECE.</p>
-<div class="tbl-wrap"><table class="tbl">
-<thead><tr><th>Model</th><th class="num">Jevbench Easy</th><th class="num">Jevbench Original</th><th class="num">Jevbench Hard</th><th class="num">Typed Decision</th><th class="num">ToolACE</th><th class="num">AG News</th><th class="num">WildJailBreak</th><th class="num">Average</th><th class="num">Brier ↓</th><th class="num">ECE ↓</th></tr></thead>
-<tbody><tr><td class="name"><span class="muted">Jev 1.13</span> <span class="pill" title="Hosted API, weights not released. Shown for comparison only.">closed · reference</span></td><td class="num muted">100</td><td class="num muted">98.61</td><td class="num muted">72.07</td><td class="num muted">73.35</td><td class="num muted">91.29</td><td class="num muted">89.57</td><td class="num muted">96.29</td><td class="num muted">88.74</td><td class="num muted">0.358</td><td class="num muted">0.095</td></tr><tr><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-4B" target="_blank" rel="noopener">Intern-Decision-4B</a></td><td class="num c h20">100</td><td class="num c h20">98.61</td><td class="num c h20">73.87</td><td class="num c h20">80.55</td><td class="num c h20">96.45</td><td class="num c h10">90.82</td><td class="num c h20">89.86</td><td class="num c h20">90.02</td><td class="num c h20">0.347</td><td class="num c h20">0.065</td></tr><tr><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-2B" target="_blank" rel="noopener">Intern-Decision-2B</a></td><td class="num c h20">100</td><td class="num c h9">84.72</td><td class="num c h16">63.96</td><td class="num c h19">79.35</td><td class="num c h20">96.45</td><td class="num c h6">89.96</td><td class="num c h17">78.33</td><td class="num c h17">84.68</td><td class="num c h16">0.437</td><td class="num c h16">0.1</td></tr><tr><td class="name"><a href="https://huggingface.co/internlm/Intern-Decision-0.8B" target="_blank" rel="noopener">Intern-Decision-0.8B</a></td><td class="num c h10">97.92</td><td class="num c h6">80.56</td><td class="num c h10">52.25</td><td class="num c h19">77.35</td><td class="num c h19">94.52</td><td class="num c h0">88.61</td><td class="num c h13">64.48</td><td class="num c h13">79.38</td><td class="num c h12">0.53</td><td class="num c h20">0.066</td></tr><tr><td class="name"><a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">Laya</a> <span class="pill" title="Card says &quot;Laya&quot; without naming the checkpoint; assumed to be the base checkpoint.">note</span></td><td class="num c h0">95.83</td><td class="num c h0">72.22</td><td class="num c h0">28.83</td><td class="num c h0">35.95</td><td class="num c h0">63.87</td><td class="num c h20">92.84</td><td class="num c h0">14.84</td><td class="num c h0">57.77</td><td class="num c h0">0.804</td><td class="num c h0">0.246</td></tr></tbody>
-</table></div>
-<ul class="small muted"><li><b>Laya:</b> Card says &quot;Laya&quot; without naming the checkpoint; assumed to be the base checkpoint.</li></ul>
-<h2 id="laya-card">Laya model card</h2>
-<p class="small muted">Vendor-reported by Embedding Space · <a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">source</a><br>Typed-decisions: 2,000 decisions over four workflows (accuracy %). XNLI: 14 non-English languages.</p>
-<div class="tbl-wrap"><table class="tbl">
-<thead><tr><th>Model</th><th class="num">Typed decisions</th><th class="num">XNLI (14 langs)</th></tr></thead>
-<tbody><tr><td class="name"><span class="muted">Jev 1.13</span> <span class="pill" title="Hosted API, weights not released. Shown for comparison only.">closed · reference</span> <span class="pill" title="Third-party published figure quoted on the Laya card.">note</span></td><td class="num muted">72.7</td><td class="num muted">—</td></tr><tr><td class="name"><a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">Laya typed-decisions</a></td><td class="num c h20">76.6</td><td class="num muted">—</td></tr><tr><td class="name"><a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">Laya</a></td><td class="num c h0">36.2</td><td class="num muted">—</td></tr><tr><td class="name"><a href="https://huggingface.co/convaiinnovations/laya" target="_blank" rel="noopener">Laya multilingual</a></td><td class="num muted">—</td><td class="num c h10">73.1</td></tr></tbody>
-</table></div>
-<ul class="small muted"><li><b>Jev 1.13:</b> Third-party published figure quoted on the Laya card.</li></ul>
-
-<p class="small muted" style="margin-top:14px">Every score carries its suite&#x27;s source. Suites are never pooled: the same benchmark name run by different harnesses stays in its own table. Colour is scaled within each
-column over the open models; ↓ marks calibration metrics where lower is better.</p>
-
-<h2>Not listed</h2>
-<ul class="small"><li><a href="https://huggingface.co/togethercomputer/Tev1-4B-experimental" target="_blank" rel="noopener">Tev1-4B-experimental</a> <span class="muted">(togethercomputer)</span>: Official Together AI release, but the weights&#x27; license is still being finalised.</li><li><a href="https://arxiv.org/abs/2610.03935" target="_blank" rel="noopener">SII-Decision-4B / 27B</a> <span class="muted">(jylin001206)</span>: Weights published from a personal account, not an organisation repo.</li><li><a href="https://github.com/stefanwebb/meta-awesome-jev/blob/main/catalog/open-models.md" target="_blank" rel="noopener">Community Jev reproductions</a> <span class="muted">(various)</span>: LoRA finetunes and hobby re-implementations (OpenJev, Kev, Nimble, NanoJev, ...): not official releases.</li></ul>
+<p class="small muted" style="margin-top:14px">Scores are as reported by each model's card or
+tech report; missing models are not estimated. Versions are never pooled.</p>
 
 </main>
 <footer><div class="inner">
   <span>Created and maintained by <a href="https://www.nunodonato.com" target="_blank" rel="noopener">www.nunodonato.com</a></span>
-  <span>45 models · 117 benchmarks · <a href="https://github.com/nunodonato/tinyleague" target="_blank" rel="noopener">source</a> · <a href="https://discord.gg/DQ6E6eJZVJ" target="_blank" rel="noopener">Discord</a> · <a href="https://tinyleague.org/feed.xml">RSS</a></span>
+  <span>49 models · 125 benchmarks · <a href="https://github.com/nunodonato/tinyleague" target="_blank" rel="noopener">source</a> · <a href="https://discord.gg/DQ6E6eJZVJ" target="_blank" rel="noopener">Discord</a> · <a href="https://tinyleague.org/feed.xml">RSS</a></span>
 </div></footer>
 <script>
 (function(){var b=document.getElementById('theme');if(!b)return;
@@ -666,12 +647,14 @@ paint();})();
 (function(){
  var el={min:document.getElementById('fmin'),max:document.getElementById('fmax'),
    moe:document.getElementById('fmoe'),vis:document.getElementById('fvis'),
+   kind:document.getElementById('fkind'),
    reset:document.getElementById('freset'),count:document.getElementById('fcount')};
  if(!el.min)return;
- var st={min:'',max:'',moe:false,vis:false};
+ var st={min:'',max:'',moe:false,vis:false,kind:''};
  try{var s=JSON.parse(localStorage.getItem('tl-filters')||'{}');
      Object.assign(st,s);}catch(e){}
  el.min.value=st.min;el.max.value=st.max;el.moe.checked=!!st.moe;el.vis.checked=!!st.vis;
+ el.kind.value=st.kind||'';if(el.kind.selectedIndex<0)el.kind.value='';
  function apply(){
    var mn=parseFloat(el.min.value),mx=parseFloat(el.max.value),n=0;
    var rows=document.querySelectorAll('[data-params]');
@@ -681,25 +664,34 @@ paint();})();
      if(!isNaN(mx)&&p>mx)ok=false;
      if(el.moe.checked&&r.getAttribute('data-moe')!=='1')ok=false;
      if(el.vis.checked&&r.getAttribute('data-vision')!=='1')ok=false;
+     if(el.kind.value&&(r.getAttribute('data-kind')||'llm')!==el.kind.value)ok=false;
      r.dataset.f=ok?'1':'0';
      if(ok)n++;
    }
    if(el.count){el.count.style.display=rows.length?'':'none';
      if(rows.length)el.count.textContent=n+' of '+rows.length+' models';}
-   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked};
+   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked,kind:el.kind.value};
    try{localStorage.setItem('tl-filters',JSON.stringify({min:el.min.value,
-     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked}));}catch(e){}
+     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked,kind:el.kind.value}));}catch(e){}
    if(window.TL_APPLY)window.TL_APPLY();
    else for(var j=0;j<rows.length;j++){rows[j].style.display=rows[j].dataset.f==='1'?'':'none';}
    document.dispatchEvent(new CustomEvent('tl:filters'));
  }
  ['input','change'].forEach(function(ev){
-   [el.min,el.max,el.moe,el.vis].forEach(function(i){i.addEventListener(ev,apply);});});
+   [el.min,el.max,el.moe,el.vis,el.kind].forEach(function(i){i.addEventListener(ev,apply);});});
  el.reset.addEventListener('click',function(){el.min.value='';el.max.value='';
-   el.moe.checked=false;el.vis.checked=false;apply();});
+   el.moe.checked=false;el.vis.checked=false;el.kind.value='';apply();});
  apply();
 })();
 
+
+window.TL_APPLY=function(){
+  var tb=document.querySelector('table.tbl tbody'),n=0;
+  for(var i=0;i<tb.rows.length;i++){var r=tb.rows[i];
+    var ok=r.dataset.f!=='0';r.style.display=ok?'':'none';
+    if(ok){n++;r.cells[0].textContent=n;}}
+};
+window.TL_APPLY();
 
 </script>
 </body>

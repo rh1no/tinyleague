@@ -23,6 +23,7 @@
     "age_exemptions": [
       "google/gemma-4-26B-A4B-it"
     ],
-    "notes": "Official weights only (no GGUF/AWQ/FP8/bnb/LoRA/finetune/merge). Skip models superseded by a newer version of the same family/size (e.g. skip Qwen3.6-27B if 3.8-27B exists). Score source-of-truth: official model card / tech report first; other sources fill gaps with attribution. age_exemptions lists model_ids kept despite the release cutoff, on explicit request (each is still logged in its models.json notes)."
-  }
+    "notes": "Official weights only (no GGUF/AWQ/FP8/bnb/LoRA/finetune/merge). Skip models superseded by a newer version of the same family/size (e.g. skip Qwen3.6-27B if 3.8-27B exists). Score source-of-truth: official model card / tech report first; other sources fill gaps with attribution. age_exemptions lists model_ids kept despite the release cutoff, on explicit request (each is still logged in its models.json notes). Models with kind=\"decision\" (System One decision models: typed answers in one forward pass, no text generation) use decision_min_params_b as their parameter floor instead of min_params_b and carry no kv_cache/perf blocks; every other rule applies unchanged."
+  },
+  "decision_min_params_b": 0.1
 }

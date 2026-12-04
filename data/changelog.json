@@ -1,7 +1,7 @@
 [
   {
     "date": "4 Dec 2026",
-    "text": "Added a Decision models page for open-weight System One models (Intern-Decision, Laya) with JEVal and vendor scores."
+    "text": "Added decision models (Intern-Decision 4B/2B/0.8B, Laya) with a Decision tag, filter and benchmark group."
   },
   {
     "date": "27 Nov 2026",

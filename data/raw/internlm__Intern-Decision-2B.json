@@ -1,0 +1,93 @@
+{
+ "model_id": "internlm/Intern-Decision-2B",
+ "scores": [
+  {
+   "benchmark": "Jevbench Easy",
+   "subtask": "48 decisions",
+   "score": 100.0,
+   "metric": "%",
+   "source": "huggingface-model-card",
+   "source_url": "https://huggingface.co/internlm/Intern-Decision-2B",
+   "notes": "Accuracy per decision, InternLM's own harness (model card results table; set sizes from arXiv 2610.22131).",
+   "retrieved_at": "2026-12-04T12:40:00Z"
+  },
+  {
+   "benchmark": "Jevbench Original",
+   "subtask": "72 decisions",
+   "score": 84.72,
+   "metric": "%",
+   "source": "huggingface-model-card",
+   "source_url": "https://huggingface.co/internlm/Intern-Decision-2B",
+   "notes": "Accuracy per decision, InternLM's own harness (model card results table; set sizes from arXiv 2610.22131).",
+   "retrieved_at": "2026-12-04T12:40:00Z"
+  },
+  {
+   "benchmark": "Jevbench Hard",
+   "subtask": "111 decisions",
+   "score": 63.96,
+   "metric": "%",
+   "source": "huggingface-model-card",
+   "source_url": "https://huggingface.co/internlm/Intern-Decision-2B",
+   "notes": "Accuracy per decision, InternLM's own harness (model card results table; set sizes from arXiv 2610.22131).",
+   "retrieved_at": "2026-12-04T12:40:00Z"
+  },
+  {
+   "benchmark": "Typed Decision",
+   "subtask": "400 cases / 2,000 decisions",
+   "score": 79.35,
+   "metric": "%",
+   "source": "huggingface-model-card",
+   "source_url": "https://huggingface.co/internlm/Intern-Decision-2B",
+   "notes": "Accuracy per decision, InternLM's own harness (model card results table; set sizes from arXiv 2610.22131).",
+   "retrieved_at": "2026-12-04T12:40:00Z"
+  },
+  {
+   "benchmark": "ToolACE",
+   "subtask": "310 decisions, tool selection",
+   "score": 96.45,
+   "metric": "%",
+   "source": "huggingface-model-card",
+   "source_url": "https://huggingface.co/internlm/Intern-Decision-2B",
+   "notes": "Accuracy per decision, InternLM's own harness (model card results table; set sizes from arXiv 2610.22131).",
+   "retrieved_at": "2026-12-04T12:40:00Z"
+  },
+  {
+   "benchmark": "AG News",
+   "subtask": "7,600 test items",
+   "score": 89.96,
+   "metric": "%",
+   "source": "huggingface-model-card",
+   "source_url": "https://huggingface.co/internlm/Intern-Decision-2B",
+   "notes": "Accuracy per decision, InternLM's own harness (model card results table; set sizes from arXiv 2610.22131).",
+   "retrieved_at": "2026-12-04T12:40:00Z"
+  },
+  {
+   "benchmark": "WildJailBreak",
+   "subtask": "2,210 decisions",
+   "score": 78.33,
+   "metric": "%",
+   "source": "huggingface-model-card",
+   "source_url": "https://huggingface.co/internlm/Intern-Decision-2B",
+   "notes": "Accuracy per decision, InternLM's own harness (model card results table; set sizes from arXiv 2610.22131).",
+   "retrieved_at": "2026-12-04T12:40:00Z"
+  },
+  {
+   "benchmark": "JEVal",
+   "subtask": "10,938 choice + noul questions",
+   "score": 55.72,
+   "metric": "%",
+   "source": "independent-paper",
+   "source_url": "https://arxiv.org/abs/2610.03935",
+   "notes": "Accuracy from Table 1 of \"General Decision Models: Benchmarking and Insights Beyond Jev\" (third-party harness).",
+   "retrieved_at": "2026-12-04T12:40:00Z"
+  }
+ ],
+ "gaps": [
+  "Calibration is not recorded: the card reports Brier 0.437 / ECE 0.100 and JEVal reports ECE 0.0214 / Brier 0.553, but both are lower-is-better and the site only ranks higher-is-better scores.",
+  "The card's seven-suite Average (84.68) is an unweighted mean of the recorded columns, not a benchmark, so it is not recorded.",
+  "No Artificial Analysis page: AA does not cover decision models.",
+  "Reports none of the LLM roster benchmarks (the model never generates text)."
+ ],
+ "conflicts": [],
+ "retrieved_at": "2026-12-04T12:40:00Z"
+}

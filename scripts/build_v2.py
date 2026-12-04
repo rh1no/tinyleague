@@ -60,6 +60,10 @@ BENCHES = sorted(b for b, n in COV.items() if n >= MIN_MODELS)
 # domains: ordered rules, first match wins
 
 RULES = [
+    # benchmarks for kind=decision models (typed answers in one forward pass); listed
+    # first so "ToolACE" does not fall into Agentic via the generic "tool" key
+    ("Decision", ["jeval", "jevbench", "typed decision", "toolace", "ag news",
+                  "wildjailbreak"]),
     ("Coding", ["swe-", "swe ", "deepswe", "programbench", "nl2repo", "frontiercode",
                 "scicode", "codeforces", "livecodebench", "artifactsbench", "sweb",
                 "swe atlas", "birdbench", "vision2web"]),
@@ -90,7 +94,7 @@ def domain_of(bench):
 
 
 DOMAIN_ORDER = ["Coding", "Agentic", "Math", "Knowledge", "Multimodal",
-                "Instruction", "Long context", "Other"]
+                "Instruction", "Long context", "Decision", "Other"]
 DOMAIN_OF = {b: domain_of(b) for b in BENCHES}
 BY_DOMAIN = defaultdict(list)
 for b in BENCHES:
@@ -140,17 +144,37 @@ def num(v):
 
 
 def params(m):
-    return "%sB" % gh.fmt(m.get("param_count_b"))
+    p = m.get("param_count_b")
+    if isinstance(p, (int, float)) and 0 < p < 1:
+        return "%dM" % int(round(p * 1000))   # sub-1B decision models read better in M
+    return "%sB" % gh.fmt(p)
+
+
+def is_decision(m):
+    return gh.model_is_decision(m)
+
+
+def kind(m):
+    return gh.model_kind(m)
+
+
+# KV cache and decode speed describe token generation; decision models answer in one
+# forward pass and never generate, so those cells are a dash rather than a blank.
+NA = "—"
 
 
 def kv(m):
     v = (m.get("kv_cache") or {}).get("gib_at_ref_ctx")
-    return "" if not isinstance(v, (int, float)) else ("%.2f" % v).rstrip("0").rstrip(".") + " GiB"
+    if not isinstance(v, (int, float)):
+        return NA if is_decision(m) else ""
+    return ("%.2f" % v).rstrip("0").rstrip(".") + " GiB"
 
 
 def speed(m):
     v = (m.get("perf") or {}).get("decode_tok_s_fresh")
-    return "" if not isinstance(v, (int, float)) else "%.0f" % v
+    if not isinstance(v, (int, float)):
+        return NA if is_decision(m) else ""
+    return "%.0f" % v
 
 
 def active(m):
@@ -175,13 +199,20 @@ def model_name(m):
     return m.get("display_name") or m["model_id"].split("/")[-1]
 
 
+DEC_PILL = ('<span class="pill dec" title="Decision model: answers typed questions '
+            '(choice, score, true/false probability) in one forward pass instead of '
+            'generating text">Decision</span>')
+
+
 def badge_html(m):
-    """V / MoE badges, matching the Models table."""
+    """V / MoE / Decision badges, matching the Models table."""
     out = []
     if m.get("supports_vision"):
         out.append('<span class="pill v">V</span>')
     if mtype(m) == "moe":
         out.append('<span class="pill moe">MoE</span>')
+    if is_decision(m):
+        out.append(DEC_PILL)
     return (" " + " ".join(out)) if out else ""
 
 
@@ -215,7 +246,7 @@ def heat_class(v, lo, hi):
 
 
 def filter_bar():
-    """Params / MoE / vision filter, shared by every page that lists models."""
+    """Params / MoE / vision / kind filter, shared by every page that lists models."""
     return """
 <div class="filters" id="filters">
   <span class="flabel">Filter</span>
@@ -223,6 +254,8 @@ def filter_bar():
   <label>max <input id="fmax" type="number" min="0" step="0.5" placeholder="285" aria-label="Maximum parameters (B)">B</label>
   <label><input type="checkbox" id="fmoe"> MoE only</label>
   <label><input type="checkbox" id="fvis"> Vision only</label>
+  <label>Kind <select id="fkind" class="select" aria-label="Model kind" title="LLMs generate text; decision models answer typed questions in one forward pass">
+    <option value="">All</option><option value="llm">LLMs</option><option value="decision">Decision</option></select></label>
   <button type="button" class="icon-btn" id="freset">Reset</button>
   <span class="count" id="fcount"></span>
 </div>"""
@@ -263,12 +296,14 @@ FILTER_JS = """
 (function(){
  var el={min:document.getElementById('fmin'),max:document.getElementById('fmax'),
    moe:document.getElementById('fmoe'),vis:document.getElementById('fvis'),
+   kind:document.getElementById('fkind'),
    reset:document.getElementById('freset'),count:document.getElementById('fcount')};
  if(!el.min)return;
- var st={min:'',max:'',moe:false,vis:false};
+ var st={min:'',max:'',moe:false,vis:false,kind:''};
  try{var s=JSON.parse(localStorage.getItem('tl-filters')||'{}');
      Object.assign(st,s);}catch(e){}
  el.min.value=st.min;el.max.value=st.max;el.moe.checked=!!st.moe;el.vis.checked=!!st.vis;
+ el.kind.value=st.kind||'';if(el.kind.selectedIndex<0)el.kind.value='';
  function apply(){
    var mn=parseFloat(el.min.value),mx=parseFloat(el.max.value),n=0;
    var rows=document.querySelectorAll('[data-params]');
@@ -278,22 +313,23 @@ FILTER_JS = """
      if(!isNaN(mx)&&p>mx)ok=false;
      if(el.moe.checked&&r.getAttribute('data-moe')!=='1')ok=false;
      if(el.vis.checked&&r.getAttribute('data-vision')!=='1')ok=false;
+     if(el.kind.value&&(r.getAttribute('data-kind')||'llm')!==el.kind.value)ok=false;
      r.dataset.f=ok?'1':'0';
      if(ok)n++;
    }
    if(el.count){el.count.style.display=rows.length?'':'none';
      if(rows.length)el.count.textContent=n+' of '+rows.length+' models';}
-   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked};
+   window.TL_FILTER={mn:mn,mx:mx,moe:el.moe.checked,vis:el.vis.checked,kind:el.kind.value};
    try{localStorage.setItem('tl-filters',JSON.stringify({min:el.min.value,
-     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked}));}catch(e){}
+     max:el.max.value,moe:el.moe.checked,vis:el.vis.checked,kind:el.kind.value}));}catch(e){}
    if(window.TL_APPLY)window.TL_APPLY();
    else for(var j=0;j<rows.length;j++){rows[j].style.display=rows[j].dataset.f==='1'?'':'none';}
    document.dispatchEvent(new CustomEvent('tl:filters'));
  }
  ['input','change'].forEach(function(ev){
-   [el.min,el.max,el.moe,el.vis].forEach(function(i){i.addEventListener(ev,apply);});});
+   [el.min,el.max,el.moe,el.vis,el.kind].forEach(function(i){i.addEventListener(ev,apply);});});
  el.reset.addEventListener('click',function(){el.min.value='';el.max.value='';
-   el.moe.checked=false;el.vis.checked=false;apply();});
+   el.moe.checked=false;el.vis.checked=false;el.kind.value='';apply();});
  apply();
 })();
 """
@@ -326,8 +362,7 @@ NAV = [("home", "Home", "index.html"), ("models", "Models", "models.html"),
        ("scores", "Scores", [("table", "Matrix", "matrix.html"),
                              ("scatter", "Scatter", "scatter.html")]),
        ("bench", "Benchmarks", "benchmarks.html"),
-       ("compare", "Compare", "compare.html"), ("decision", "Decision", "decision.html"),
-       ("about", "About", "about.html")]
+       ("compare", "Compare", "compare.html"), ("about", "About", "about.html")]
 
 CARET = ('<svg class="caret" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">'
          '<path d="M2 3.5 5 6.5 8 3.5" fill="none" stroke="currentColor" stroke-width="1.6" '
@@ -533,14 +568,10 @@ def page_models():
     rows = []
     for m in MODELS:
         t = mtype(m)
-        badges = ""
-        if m.get("supports_vision"):
-            badges += '<span class="pill v">V</span> '
-        if t == "moe":
-            badges += '<span class="pill moe">MoE</span>'
+        badges = badge_html(m).strip()
         rows.append(
             f'<tr data-name="{esc(model_name(m).lower())}" data-params="{m.get("param_count_b") or 0}"'
-            f' data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}">'
+            f' data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}" data-kind="{kind(m)}">'
             f'<td class="name"><a href="{esc(m.get("hf_url") or "#")}" target="_blank" rel="noopener">{esc(model_name(m))}</a> {badges}</td>'
             f'<td class="num" data-sort="{m.get("param_count_b") or 0}">{params(m)}</td>'
             f'<td class="num" data-sort="{m.get("active_params_b") or m.get("param_count_b") or 0}">{active(m)}</td>'
@@ -664,17 +695,19 @@ what they measure. Each opens a leaderboard with the models that report it and t
         entries[b] = [[mid, SCORES[mid][b]["score"]] for mid in SCORES if b in SCORES[mid]]
     meta = {m["model_id"]: [m.get("param_count_b") or 0,
                             1 if mtype(m) == "moe" else 0,
-                            1 if m.get("supports_vision") else 0] for m in MODELS}
+                            1 if m.get("supports_vision") else 0,
+                            kind(m)] for m in MODELS}
     js = """
 var BM=%s, MM=%s;
 (function(){
  var q=document.getElementById('q'),count=document.getElementById('count');
  function okModel(mid){
-   var f=window.TL_FILTER||{},m=MM[mid]||[0,0,0];
+   var f=window.TL_FILTER||{},m=MM[mid]||[0,0,0,'llm'];
    if(f.mn!=null&&!isNaN(f.mn)&&m[0]<f.mn)return false;
    if(f.mx!=null&&!isNaN(f.mx)&&m[0]>f.mx)return false;
    if(f.moe&&m[1]!==1)return false;
    if(f.vis&&m[2]!==1)return false;
+   if(f.kind&&m[3]!==f.kind)return false;
    return true;
  }
  function apply(){
@@ -726,7 +759,7 @@ def page_benchmark(bench):
                     f'title="{esc(sc.get("source") or "")}">source</a>') if src else ""
         sub = sc.get("subtask")
         body_rows.append(
-            f'<tr data-params="{m.get("param_count_b") or 0}" data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}">'
+            f'<tr data-params="{m.get("param_count_b") or 0}" data-moe="{1 if mtype(m) == "moe" else 0}" data-vision="{1 if m.get("supports_vision") else 0}" data-kind="{kind(m)}">'
             f"<td class=\"num\">{i}</td>"
             f'<td class="name"><a href="{esc(m.get("hf_url") or "#")}" target="_blank" rel="noopener">{esc(model_name(m))}</a>'
             + (f' <span class="pill">{esc(sub)}</span>' if sub else "") + "</td>"
@@ -744,11 +777,16 @@ def page_benchmark(bench):
                     + ", ".join(f'<a href="{BENCH_SLUG[s]}.html">{esc(s)}</a>' for s in sibs)
                     + "</p>")
     dom = DOMAIN_OF[bench]
+    if rows and all(is_decision(BY_ID[mid]) for _v, mid in rows):
+        pool = "%d tracked decision models" % sum(1 for m in MODELS if is_decision(m))
+        levels = ""
+    else:
+        pool = "%d tracked models" % len(MODELS)
+        levels = "\nHighest reasoning level where a card reports several."
     body = f"""
 <div class="crumb"><a href="../index.html">Home</a> / <a href="../benchmarks.html">Benchmarks</a> / {esc(dom)}</div>
 <h1>{esc(bench)} <span class="pill domain">{esc(dom)}</span></h1>
-<p class="lede">{len(rows)} of {len(MODELS)} tracked models report a score for this benchmark.
-Highest reasoning level where a card reports several.</p>
+<p class="lede">{len(rows)} of {pool} report a score for this benchmark.{levels}</p>
 {sib_html}
 {filter_bar()}
 <div class="tbl-wrap" style="margin-top:14px"><table class="tbl">
@@ -788,9 +826,10 @@ def page_compare():
     picker = "".join(
         f'<li data-params="{m.get("param_count_b") or 0}"'
         f' data-moe="{1 if mtype(m) == "moe" else 0}"'
-        f' data-vision="{1 if m.get("supports_vision") else 0}">'
+        f' data-vision="{1 if m.get("supports_vision") else 0}" data-kind="{kind(m)}">'
         f'<label><input type="checkbox" value="{esc(m["model_id"])}"'
-        f'{" checked" if i < 3 else ""}> {esc(model_name(m))}</label></li>'
+        f'{" checked" if i < 3 else ""}> {esc(model_name(m))}</label>'
+        f'{" " + DEC_PILL if is_decision(m) else ""}</li>'
         for i, m in enumerate(MODELS)
     )
     body = f"""
@@ -869,10 +908,18 @@ def page_matrix():
     for b in cols:
         vals = [SCORES[mid][b]["score"] for mid in SCORES if b in SCORES[mid]]
         stats[b] = (min(vals), max(vals)) if vals else (0, 0)
+    # "Core" = reported by 5+ models. Decision benchmarks can never reach that while the
+    # decision roster is small, so there core means "reported by every decision model".
+    n_dec = sum(1 for m in MODELS if is_decision(m))
+
+    def core(b):
+        need = min(5, n_dec) if DOMAIN_OF[b] == "Decision" and n_dec else 5
+        return 1 if COV[b] >= need else 0
+
     head = ['<th class="m">Model</th>']
     for b in cols:
         head.append(
-            f'<th data-b="{esc(b)}" data-dom="{esc(DOMAIN_OF[b])}" data-n="{COV[b]}">'
+            f'<th data-b="{esc(b)}" data-dom="{esc(DOMAIN_OF[b])}" data-n="{COV[b]}" data-core="{core(b)}">'
             f'<button type="button" class="thsort">{esc(b)}</button>'
             f'<a class="thopen" href="benchmarks/{BENCH_SLUG[b]}.html" '
             f'title="Open the {esc(b)} leaderboard">&#8599;</a></th>'
@@ -894,7 +941,7 @@ def page_matrix():
         rows.append(
             f'<tr data-params="{m.get("param_count_b") or 0}"'
             f' data-moe="{1 if mtype(m) == "moe" else 0}"'
-            f' data-vision="{1 if m.get("supports_vision") else 0}">' + "".join(cells) + "</tr>"
+            f' data-vision="{1 if m.get("supports_vision") else 0}" data-kind="{kind(m)}">' + "".join(cells) + "</tr>"
         )
     doms = "".join(f'<option value="{esc(d)}">{esc(d)}</option>'
                    for d in DOMAIN_ORDER if BY_DOMAIN.get(d))
@@ -907,7 +954,7 @@ rank the models by it; the ↗ opens that benchmark's leaderboard.</p>
 {filter_bar()}
 <div class="toolbar mxbar">
   <input class="search" id="mxq" type="search" placeholder="Filter benchmarks…" aria-label="Filter benchmarks">
-  <label class="chk"><input type="checkbox" id="mxcore" checked> Core only (5+ models)</label>
+  <label class="chk"><input type="checkbox" id="mxcore" checked> <span title="Benchmarks reported by 5 or more models; decision benchmarks count when every decision model reports them">Core only (5+ models)</span></label>
   <select id="mxdom" class="select" aria-label="Domain"><option value="">All domains</option>{doms}</select>
   <span class="count" id="mxcount"></span>
 </div>
@@ -953,7 +1000,7 @@ rank the models by it; the ↗ opens that benchmark's leaderboard.</p>
    var term=(q.value||'').trim().toLowerCase(),cs=core.checked,dd=dom.value,shown=0;
    for(c=1;c<ths.length;c++){
      var th=ths[c],name=(th.dataset.b||'').toLowerCase();
-     var ok=(!term||name.indexOf(term)>-1)&&(!cs||parseInt(th.dataset.n,10)>=5)
+     var ok=(!term||name.indexOf(term)>-1)&&(!cs||th.dataset.core==='1')
             &&(dd===''||th.dataset.dom===dd);
      var vals=[];
      if(ok){for(i=0;i<vis.length;i++){var td=vis[i].cells[c];
@@ -965,9 +1012,17 @@ rank the models by it; the ↗ opens that benchmark's leaderboard.</p>
        for(i=0;i<vals.length;i++){if(vals[i][1]<lo)lo=vals[i][1];if(vals[i][1]>hi)hi=vals[i][1];}
        for(i=0;i<vals.length;i++){vals[i][0].className='c h'+rank(vals[i][1],lo,hi);}
        shown++;}
+     th.dataset.on=ok?'1':'0';
      for(r=0;r<tb.rows.length;r++){var cell=tb.rows[r].cells[c];if(cell)cell.style.display=ok?'':'none';}
    }
-   count.textContent=shown+' of '+(ths.length-1)+' benchmarks · '+vis.length+' models';
+   // once the columns are narrowed to a domain or a search, a model with no score in
+   // any of them (an LLM in the Decision domain, or the reverse) is an empty row: drop it
+   var kept=0,narrow=!!(dd||term);
+   for(i=0;i<vis.length;i++){var has=!narrow;
+     for(c=1;c<ths.length&&!has;c++){
+       if(ths[c].dataset.on==='1'&&vis[i].cells[c].dataset.v!==undefined)has=true;}
+     vis[i].style.display=has?'':'none';if(has)kept++;}
+   count.textContent=shown+' of '+(ths.length-1)+' benchmarks · '+kept+' models';
  }
  window.TL_APPLY=applyAll;
  [q,core,dom].forEach(function(el){
@@ -1002,6 +1057,7 @@ def scatter_payload():
             "t": m.get("official_release_date"),
             "moe": 1 if mtype(m) == "moe" else 0,
             "v": 1 if m.get("supports_vision") else 0,
+            "kd": kind(m),
             "s": {b: SCORES[mid][b]["score"] for b in SCORES.get(mid, {})},
         })
     axes = [{"k": k, "l": l, "log": lg, "g": "Model"} for k, l, lg in SCATTER_AXES]
@@ -1131,6 +1187,7 @@ SCATTER_JS = """
      if(!isNum(m.p)||m.p<mn||m.p>mx)continue;
      if(f.moe&&!m.moe)continue;
      if(f.vis&&!m.v)continue;
+     if(f.kind&&m.kd!==f.kind)continue;
      out.push(m);
    }
    return out;
@@ -1459,6 +1516,14 @@ so they can be compared without re-reading forty model cards.</p>
   <li><b>At least 5 benchmarks</b> shared with the rest of the roster.</li>
 </ul>
 
+<h2>Decision models</h2>
+<p>Models tagged <span class="pill dec">Decision</span> are <b>System One</b> models: instead
+of writing an answer they score a fixed set of typed options (a choice, a score, or the
+probability that a statement is true) in one forward pass. They follow the same rules, with
+two differences: there is <b>no 1.5B floor</b>, because they are much smaller than LLMs, and
+<b>KV @128K and Decode do not apply</b>, because they never generate tokens. Their benchmarks
+sit in the <b>Decision</b> group, and the <b>Kind</b> filter switches between them and LLMs.</p>
+
 <h2>Where scores come from</h2>
 <p>Every score carries a source. Priority: the model's <b>official card or tech report</b>
 first, then <b>Artificial Analysis</b> or the vendor blog to fill gaps, then
@@ -1548,125 +1613,6 @@ def build_og():
     return None
 
 
-# --------------------------------------------------------------------------
-# decision models (System One): a separate roster with its own suites
-
-DECISION = gh.load("decision_models.json")
-
-
-def _dec_check():
-    """Every suite row must point at a roster model or a reference row."""
-    known = {m["model_id"] for m in DECISION["models"]} | {r["id"] for r in DECISION["reference"]}
-    for su in DECISION["suites"]:
-        keys = {k["key"] for k in su["metrics"]}
-        for r in su["rows"]:
-            if r["id"] not in known:
-                sys.exit("decision_models.json: suite %s row %s is not in the roster" % (su["id"], r["id"]))
-            bad = set(r["scores"]) - keys
-            if bad:
-                sys.exit("decision_models.json: suite %s row %s has unknown metrics %s" % (su["id"], r["id"], bad))
-
-
-def page_decision():
-    _dec_check()
-    by_id = {m["model_id"]: m for m in DECISION["models"]}
-    ref = {r["id"]: r for r in DECISION["reference"]}
-
-    roster = "".join(
-        f'<tr><td class="name"><a href="{esc(m["hf_url"])}" target="_blank" rel="noopener">{esc(m["display_name"])}</a>'
-        + (' <span class="pill v">V</span>' if "vision" in (m.get("modalities") or []) else "")
-        + f'</td><td>{esc(m["org"])}</td>'
-        f'<td class="num" title="{esc(m.get("param_count_note") or "")}">{gh.fmt(m["param_count_b"])}B</td>'
-        f'<td>{esc(m.get("backbone") or "")}</td>'
-        f'<td>{esc(gh.license_label({"architecture": {"license": m.get("license")}}))}</td>'
-        f'<td class="num">{esc(m.get("official_release_date") or "—")}</td>'
-        f'<td class="small muted">{esc(m.get("notes") or "")}</td></tr>'
-        for m in DECISION["models"]
-    )
-
-    def fmt(v):
-        return "%g" % v
-
-    suites = []
-    for su in DECISION["suites"]:
-        mets = su["metrics"]
-        # heat is scaled over the open models only, so the closed reference doesn't set the scale
-        rng = {}
-        for k in mets:
-            vals = [r["scores"][k["key"]] for r in su["rows"]
-                    if k["key"] in r["scores"] and r["id"] in by_id]
-            rng[k["key"]] = (min(vals), max(vals)) if vals else (0, 0)
-        head = "".join(f'<th class="num">{esc(k["label"])}{" ↓" if k["lower_better"] else ""}</th>' for k in mets)
-        body = []
-        for r in su["rows"]:
-            is_ref = r["id"] in ref
-            if is_ref:
-                name = (f'<span class="muted">{esc(ref[r["id"]]["display_name"])}</span> '
-                        f'<span class="pill" title="{esc(ref[r["id"]]["note"])}">closed · reference</span>')
-            else:
-                m = by_id[r["id"]]
-                name = f'<a href="{esc(m["hf_url"])}" target="_blank" rel="noopener">{esc(m["display_name"])}</a>'
-            if r.get("note"):
-                name += f' <span class="pill" title="{esc(r["note"])}">note</span>'
-            cells = []
-            for k in mets:
-                v = r["scores"].get(k["key"])
-                if v is None:
-                    cells.append('<td class="num muted">—</td>')
-                elif is_ref:
-                    cells.append(f'<td class="num muted">{fmt(v)}</td>')
-                else:
-                    lo, hi = rng[k["key"]]
-                    hc = heat_class(-v, -hi, -lo) if k["lower_better"] else heat_class(v, lo, hi)
-                    cells.append(f'<td class="num c {hc}">{fmt(v)}</td>')
-            body.append(f'<tr><td class="name">{name}</td>{"".join(cells)}</tr>')
-        notes = "".join(
-            f'<li><b>{esc(ref[r["id"]]["display_name"] if r["id"] in ref else by_id[r["id"]]["display_name"])}:</b> {esc(r["note"])}</li>'
-            for r in su["rows"] if r.get("note"))
-        suites.append(f"""
-<h2 id="{esc(su["id"])}">{esc(su["name"])}</h2>
-<p class="small muted">{esc(su["who"])} · <a href="{esc(su["source_url"])}" target="_blank" rel="noopener">source</a><br>{esc(su["description"])}</p>
-<div class="tbl-wrap"><table class="tbl">
-<thead><tr><th>Model</th>{head}</tr></thead>
-<tbody>{"".join(body)}</tbody>
-</table></div>
-{f'<ul class="small muted">{notes}</ul>' if notes else ""}""")
-
-    excluded = "".join(
-        f'<li><a href="{esc(x["url"])}" target="_blank" rel="noopener">{esc(x["name"])}</a> '
-        f'<span class="muted">({esc(x["org"])})</span>: {esc(x["reason"])}</li>'
-        for x in DECISION["excluded"]
-    )
-    crit = DECISION["criteria"]
-    body = f"""
-<h1>Decision models</h1>
-<p class="lede">Open-weight <b>System One</b> models: instead of writing an answer, they score a
-fixed set of typed options (a choice, a score, or the probability a statement is true) in a
-single forward pass and return calibrated probabilities. Jev popularised the idea as a hosted
-API; these are the open releases.</p>
-
-<h2>Roster</h2>
-<div class="tbl-wrap"><table class="tbl">
-<thead><tr><th>Model</th><th>Org</th><th class="num">Params</th><th>Backbone</th>
-<th>License</th><th class="num">Released</th><th>Notes</th></tr></thead>
-<tbody>{roster}</tbody>
-</table></div>
-<p class="small muted" style="margin-top:10px">{esc(crit["official_only"])} {esc(crit["params"])}
-{esc(crit["open_weights"])}</p>
-
-{"".join(suites)}
-
-<p class="small muted" style="margin-top:14px">{esc(crit["scores"])} Colour is scaled within each
-column over the open models; ↓ marks calibration metrics where lower is better.</p>
-
-<h2>Not listed</h2>
-<ul class="small">{excluded}</ul>
-"""
-    return layout("Decision models — Tiny League", body, "decision",
-                  desc="Open-weight System One decision models (Jev-style) and their benchmark scores.",
-                  path="decision.html")
-
-
 def main():
     import shutil
     og_tmp = build_og()
@@ -1684,7 +1630,6 @@ def main():
     written.append(("matrix.html", write("matrix.html", page_matrix())))
     written.append(("scatter.html", write("scatter.html", page_scatter())))
     written.append(("compare.html", write("compare.html", page_compare())))
-    written.append(("decision.html", write("decision.html", page_decision())))
     written.append(("about.html", write("about.html", page_about())))
     n = 0
     for b in BENCHES:
@@ -1695,7 +1640,7 @@ def main():
         print("  %-20s %7d bytes" % (name, size))
     # crawler + social artefacts, same set the v1 build ships
     pages = ["index.html", "models.html", "matrix.html", "scatter.html", "benchmarks.html",
-             "compare.html", "decision.html", "about.html"]
+             "compare.html", "about.html"]
     pages += ["benchmarks/%s.html" % BENCH_SLUG[b] for b in BENCHES]
     write("feed.xml", build_feed())
     write("robots.txt", "User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n" % SITE)
@@ -1729,8 +1674,6 @@ benchmarks as of {lastmod}.
 - {SITE}benchmarks.html: every benchmark grouped by domain, with coverage and leader.
 - {SITE}benchmarks/<slug>.html: one leaderboard per benchmark.
 - {SITE}compare.html: side-by-side comparison of up to five models.
-- {SITE}decision.html: open-weight System One decision models (Jev-style), tracked
-  separately with their own benchmark suites (JEVal, Intern-Decision suite, Laya card).
 
 ## Notes
 
@@ -1738,6 +1681,9 @@ benchmarks as of {lastmod}.
   against the released weights; it is not a benchmark.
 - Decode speed is an estimate for one RTX 4090 at 50% of its bandwidth.
 - Missing values are absent, never estimated. Versions are never pooled.
+- {sum(1 for m in MODELS if is_decision(m))} of the models are decision models (System One: typed
+  answers in one forward pass, no text generation). They are exempt from the 1.5B floor,
+  have no KV-cache or decode-speed figures, and report the Decision benchmark group.
 """)
     print("  %-20s %7d pages" % ("benchmarks/*", n))
     others = [b for b in BENCHES if DOMAIN_OF[b] == "Other"]

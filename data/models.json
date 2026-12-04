@@ -17,7 +17,8 @@
     ],
     "age_exemptions": [
       "google/gemma-4-26B-A4B-it"
-    ]
+    ],
+    "decision_min_params_b": 0.1
   },
   "models": [
     {
@@ -2776,6 +2777,117 @@
         "effective_bandwidth_gbs": 504.0,
         "method": "bandwidth-bound decode estimate"
       }
+    },
+    {
+      "model_id": "internlm/Intern-Decision-4B",
+      "display_name": "Intern-Decision-4B",
+      "org": "internlm",
+      "family": "Intern-Decision",
+      "kind": "decision",
+      "param_count_b": 4.5,
+      "param_count_note": "4.5B dense incl. vision tower; Qwen3.5-4B backbone",
+      "architecture": {
+        "type": "dense",
+        "context_length": 8192,
+        "modalities": [
+          "text",
+          "vision"
+        ],
+        "license": "apache-2.0"
+      },
+      "supports_vision": true,
+      "official_release_date": "2026-09-26",
+      "hf_url": "https://huggingface.co/internlm/Intern-Decision-4B",
+      "likes": 41,
+      "is_official": true,
+      "officiality_evidence": "owned by internlm org (Shanghai AI Lab); 4.5B safetensors (BF16, non-quant); 41 likes; created 2026-09-26; arXiv 2610.22131",
+      "current_version": true,
+      "notes": "Decision model: scores a schema of typed questions in one forward pass, never generates text, so KV cache and decode speed do not apply. Official InternLM release built on a Qwen3.5-4B backbone (Qwen license retained alongside Apache 2.0). The release wrapper rejects inputs over 8,192 tokens.",
+      "active_params_b": 4.5,
+      "active_params_source": "dense: active = total parameters"
+    },
+    {
+      "model_id": "internlm/Intern-Decision-2B",
+      "display_name": "Intern-Decision-2B",
+      "org": "internlm",
+      "family": "Intern-Decision",
+      "kind": "decision",
+      "param_count_b": 2.2,
+      "param_count_note": "2.2B dense incl. vision tower; Qwen3.5-2B backbone",
+      "architecture": {
+        "type": "dense",
+        "context_length": 8192,
+        "modalities": [
+          "text",
+          "vision"
+        ],
+        "license": "apache-2.0"
+      },
+      "supports_vision": true,
+      "official_release_date": "2026-09-26",
+      "hf_url": "https://huggingface.co/internlm/Intern-Decision-2B",
+      "likes": 11,
+      "is_official": true,
+      "officiality_evidence": "owned by internlm org (Shanghai AI Lab); 2.2B safetensors (BF16, non-quant); 11 likes; created 2026-09-26; arXiv 2610.22131",
+      "current_version": true,
+      "notes": "Decision model: scores a schema of typed questions in one forward pass, never generates text, so KV cache and decode speed do not apply. Official InternLM release built on a Qwen3.5-2B backbone (Qwen license retained alongside Apache 2.0). The release wrapper rejects inputs over 8,192 tokens.",
+      "active_params_b": 2.2,
+      "active_params_source": "dense: active = total parameters"
+    },
+    {
+      "model_id": "internlm/Intern-Decision-0.8B",
+      "display_name": "Intern-Decision-0.8B",
+      "org": "internlm",
+      "family": "Intern-Decision",
+      "kind": "decision",
+      "param_count_b": 0.85,
+      "param_count_note": "0.85B dense incl. vision tower; Qwen3.5-0.8B backbone",
+      "architecture": {
+        "type": "dense",
+        "context_length": 8192,
+        "modalities": [
+          "text",
+          "vision"
+        ],
+        "license": "apache-2.0"
+      },
+      "supports_vision": true,
+      "official_release_date": "2026-09-26",
+      "hf_url": "https://huggingface.co/internlm/Intern-Decision-0.8B",
+      "likes": 18,
+      "is_official": true,
+      "officiality_evidence": "owned by internlm org (Shanghai AI Lab); 0.85B safetensors (BF16, non-quant); 18 likes; created 2026-09-26; arXiv 2610.22131",
+      "current_version": true,
+      "notes": "Decision model: scores a schema of typed questions in one forward pass, never generates text, so KV cache and decode speed do not apply. Official InternLM release built on a Qwen3.5-0.8B backbone (Qwen license retained alongside Apache 2.0). The release wrapper rejects inputs over 8,192 tokens.",
+      "active_params_b": 0.85,
+      "active_params_source": "dense: active = total parameters"
+    },
+    {
+      "model_id": "convaiinnovations/laya",
+      "display_name": "Laya",
+      "org": "convaiinnovations",
+      "family": "Laya",
+      "kind": "decision",
+      "param_count_b": 0.42,
+      "param_count_note": "421M: ModernBERT-large encoder (395M) + decision head",
+      "architecture": {
+        "type": "encoder",
+        "context_length": 512,
+        "modalities": [
+          "text"
+        ],
+        "license": "apache-2.0"
+      },
+      "supports_vision": false,
+      "official_release_date": "2026-09-18",
+      "hf_url": "https://huggingface.co/convaiinnovations/laya",
+      "likes": 6036,
+      "is_official": true,
+      "officiality_evidence": "owned by convaiinnovations org (Convai Innovations); 421M safetensors (F16, non-quant); 6036 likes; created 2026-09-18",
+      "current_version": true,
+      "notes": "Decision model: encoder that scores typed options in one forward pass, never generates text, so KV cache and decode speed do not apply. English base checkpoint (repo root). The same repo also ships laya-multilingual (322M, mmBERT-base, 100+ languages) and laya-typed-decisions (421M, fine-tuned on the Typed Decision workflows; 76.6 on that benchmark per the card); neither reports enough shared benchmarks for its own row.",
+      "active_params_b": 0.42,
+      "active_params_source": "dense: active = total parameters"
     }
   ]
 }

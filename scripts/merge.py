@@ -45,6 +45,14 @@ def load_json(path):
 # different benchmarks or versioned/suffixed variants (e.g. OSWorld vs
 # OSWorld-Verified, MRCR vs MRCR v2) are intentionally left distinct.
 CANON_BENCH = {
+    # --- decision-model suites (kind=decision)
+    "Jevbench-Easy": "Jevbench Easy",
+    "Jevbench-Original": "Jevbench Original",
+    "Jevbench-Hard": "Jevbench Hard",
+    "Typed Decisions": "Typed Decision",
+    "typed-decisions": "Typed Decision",
+    "AGNews": "AG News",
+    "WildJailbreak": "WildJailBreak",
     "GPQA": "GPQA Diamond",
     "MATH-Vision": "MathVision",
     "HMMT 2026 Feb": "HMMT Feb 2026",

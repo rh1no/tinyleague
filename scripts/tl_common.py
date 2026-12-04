@@ -95,6 +95,16 @@ def model_supports_vision(m):
     return bool(sv)
 
 
+def model_kind(m):
+    """'llm' (text-generating, the default) or 'decision' (System One decision model:
+    typed answers in one forward pass, no text generation)."""
+    return (m.get("kind") or "llm").lower()
+
+
+def model_is_decision(m):
+    return model_kind(m) == "decision"
+
+
 def model_is_moe(m):
     """True if the model is a Mixture-of-Experts architecture."""
     atype = ((m.get("architecture") or {}).get("type") or "").lower()
@@ -119,8 +129,13 @@ def ctx_label(m):
     """Native context length, shortened (128K / 262K / 1M)."""
     n = (m.get("kv_cache") or {}).get("native_ctx")
     if not isinstance(n, (int, float)) or n <= 0:
+        # no derived KV block (decision models): fall back to the curated context length
+        n = (m.get("architecture") or {}).get("context_length")
+    if not isinstance(n, (int, float)) or n <= 0:
         return "", ""
-    if n >= 1_000_000:
+    if n < 1000:
+        txt = "%d" % int(n)
+    elif n >= 1_000_000:
         txt = ("%.1f" % (n / 1_000_000)).rstrip("0").rstrip(".") + "M"
     else:
         txt = "%dK" % int(round(n / 1000.0))
