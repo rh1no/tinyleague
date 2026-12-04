@@ -2861,6 +2861,33 @@
       "notes": "Decision model: scores a schema of typed questions in one forward pass, never generates text, so KV cache and decode speed do not apply. Official InternLM release built on a Qwen3.5-0.8B backbone (Qwen license retained alongside Apache 2.0). The release wrapper rejects inputs over 8,192 tokens.",
       "active_params_b": 0.85,
       "active_params_source": "dense: active = total parameters"
+    },
+    {
+      "model_id": "convaiinnovations/laya",
+      "display_name": "Laya",
+      "org": "convaiinnovations",
+      "family": "Laya",
+      "kind": "decision",
+      "param_count_b": 0.42,
+      "param_count_note": "421M: ModernBERT-large encoder (395M) + decision head",
+      "architecture": {
+        "type": "encoder",
+        "context_length": 512,
+        "modalities": [
+          "text"
+        ],
+        "license": "apache-2.0"
+      },
+      "supports_vision": false,
+      "official_release_date": "2026-09-18",
+      "hf_url": "https://huggingface.co/convaiinnovations/laya",
+      "likes": 6036,
+      "is_official": true,
+      "officiality_evidence": "owned by convaiinnovations org (Convai Innovations); 421M safetensors (F16, non-quant); 6036 likes; created 2026-09-18",
+      "current_version": true,
+      "notes": "Decision model: encoder that scores typed options in one forward pass, never generates text, so KV cache and decode speed do not apply. English base checkpoint (repo root). The same repo also ships laya-multilingual (322M, mmBERT-base, 100+ languages) and laya-typed-decisions (421M, fine-tuned on the Typed Decision workflows; 76.6 on that benchmark per the card); neither reports enough shared benchmarks for its own row.",
+      "active_params_b": 0.42,
+      "active_params_source": "dense: active = total parameters"
     }
   ]
 }

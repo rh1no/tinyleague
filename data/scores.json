@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T22:53:09Z",
+  "generated_at": "2026-12-04T22:53:26Z",
   "models": [
     {
       "model_id": "Qwen/Qwen3.8-27B",
@@ -9604,6 +9604,128 @@
         "Reports none of the LLM roster benchmarks (the model never generates text)."
       ],
       "conflicts": [],
+      "retrieved_at": "2026-12-04T12:40:00Z"
+    },
+    {
+      "model_id": "convaiinnovations/laya",
+      "scores": [
+        {
+          "benchmark": "Typed Decision",
+          "subtask": "base checkpoint, zero-shot",
+          "score": 36.2,
+          "metric": "%",
+          "source": "huggingface-model-card",
+          "source_url": "https://huggingface.co/convaiinnovations/laya",
+          "notes": "Card: accuracy 0.362 on the typed-decisions benchmark (400 cases, 2,000 decisions, four workflows). The fine-tuned laya-typed-decisions checkpoint scores 0.766 and laya-multilingual 0.342.",
+          "retrieved_at": "2026-12-04T12:40:00Z"
+        },
+        {
+          "benchmark": "AG News",
+          "subtask": "4 labels, routed",
+          "score": 95.0,
+          "metric": "%",
+          "source": "huggingface-model-card",
+          "source_url": "https://huggingface.co/convaiinnovations/laya",
+          "notes": "Card: 0.950 for Router().predict(...), which routes English input to this base checkpoint. The card does not state the evaluation set size.",
+          "retrieved_at": "2026-12-04T12:40:00Z"
+        },
+        {
+          "benchmark": "Jevbench Easy",
+          "subtask": "48 decisions",
+          "score": 95.83,
+          "metric": "%",
+          "source": "vendor-comparison-table",
+          "source_url": "https://huggingface.co/internlm/Intern-Decision-4B",
+          "notes": "Measured by InternLM on its own harness and published in the Intern-Decision model card's results table; the card says \"Laya\" without naming the checkpoint (assumed to be this base checkpoint).",
+          "retrieved_at": "2026-12-04T12:40:00Z"
+        },
+        {
+          "benchmark": "Jevbench Original",
+          "subtask": "72 decisions",
+          "score": 72.22,
+          "metric": "%",
+          "source": "vendor-comparison-table",
+          "source_url": "https://huggingface.co/internlm/Intern-Decision-4B",
+          "notes": "Measured by InternLM on its own harness and published in the Intern-Decision model card's results table; the card says \"Laya\" without naming the checkpoint (assumed to be this base checkpoint).",
+          "retrieved_at": "2026-12-04T12:40:00Z"
+        },
+        {
+          "benchmark": "Jevbench Hard",
+          "subtask": "111 decisions",
+          "score": 28.83,
+          "metric": "%",
+          "source": "vendor-comparison-table",
+          "source_url": "https://huggingface.co/internlm/Intern-Decision-4B",
+          "notes": "Measured by InternLM on its own harness and published in the Intern-Decision model card's results table; the card says \"Laya\" without naming the checkpoint (assumed to be this base checkpoint).",
+          "retrieved_at": "2026-12-04T12:40:00Z"
+        },
+        {
+          "benchmark": "ToolACE",
+          "subtask": "310 decisions, tool selection",
+          "score": 63.87,
+          "metric": "%",
+          "source": "vendor-comparison-table",
+          "source_url": "https://huggingface.co/internlm/Intern-Decision-4B",
+          "notes": "Measured by InternLM on its own harness and published in the Intern-Decision model card's results table; the card says \"Laya\" without naming the checkpoint (assumed to be this base checkpoint).",
+          "retrieved_at": "2026-12-04T12:40:00Z"
+        },
+        {
+          "benchmark": "WildJailBreak",
+          "subtask": "2,210 decisions",
+          "score": 14.84,
+          "metric": "%",
+          "source": "vendor-comparison-table",
+          "source_url": "https://huggingface.co/internlm/Intern-Decision-4B",
+          "notes": "Measured by InternLM on its own harness and published in the Intern-Decision model card's results table; the card says \"Laya\" without naming the checkpoint (assumed to be this base checkpoint).",
+          "retrieved_at": "2026-12-04T12:40:00Z"
+        },
+        {
+          "benchmark": "JEVal",
+          "subtask": "10,938 choice + noul questions",
+          "score": 26.3,
+          "metric": "%",
+          "source": "independent-paper",
+          "source_url": "https://arxiv.org/abs/2610.03935",
+          "notes": "Accuracy from Table 1 of \"General Decision Models: Benchmarking and Insights Beyond Jev\" (third-party harness). The paper says \"Laya\" without naming the checkpoint (assumed to be this base checkpoint).",
+          "retrieved_at": "2026-12-04T12:40:00Z"
+        }
+      ],
+      "gaps": [
+        "Calibration is not recorded: the card reports Brier / ECE and JEVal reports ECE 0.2485 / Brier 0.833, but both are lower-is-better and the site only ranks higher-is-better scores.",
+        "Card-only benchmarks not reported by any other roster model, so left out of the tables: DAIR Emotion 59.5 (routed), Banking77 42.5 (routed, 77 labels), MASSIVE intent EN 78.3, XNLI EN 86.0, XNLI 14 other languages 52.1.",
+        "Jevbench Easy / Original / Hard, ToolACE and WildJailBreak are not on Laya's own card; the values come from InternLM's comparison table and the checkpoint evaluated is not named.",
+        "AA cross-check 2026-12-04: no Artificial Analysis model page (artificialanalysis.ai/models/laya returns a client error while existing model pages load, and a web search finds none). No AA gap-filling available."
+      ],
+      "conflicts": [
+        {
+          "benchmark": "Typed Decision",
+          "values": [
+            {
+              "score": 36.2,
+              "source": "huggingface-model-card"
+            },
+            {
+              "score": 35.95,
+              "source": "vendor-comparison-table"
+            }
+          ],
+          "resolution": "Kept Laya's own card value (36.2). InternLM's Intern-Decision card reports 35.95 for \"Laya\" on the same 2,000-decision set under its own harness."
+        },
+        {
+          "benchmark": "AG News",
+          "values": [
+            {
+              "score": 95.0,
+              "source": "huggingface-model-card"
+            },
+            {
+              "score": 92.84,
+              "source": "vendor-comparison-table"
+            }
+          ],
+          "resolution": "Kept Laya's own card value (95.0, routed). InternLM's Intern-Decision card reports 92.84 for \"Laya\" on the 7,600-item test set under its own harness; Laya's card does not state its set size."
+        }
+      ],
       "retrieved_at": "2026-12-04T12:40:00Z"
     }
   ]
