@@ -86,7 +86,7 @@
   "Calibration is not recorded: the card reports Brier / ECE and JEVal reports ECE 0.2485 / Brier 0.833, but both are lower-is-better and the site only ranks higher-is-better scores.",
   "Card-only benchmarks not reported by any other roster model, so left out of the tables: DAIR Emotion 59.5 (routed), Banking77 42.5 (routed, 77 labels), MASSIVE intent EN 78.3, XNLI EN 86.0, XNLI 14 other languages 52.1.",
   "Jevbench Easy / Original / Hard, ToolACE and WildJailBreak are not on Laya's own card; the values come from InternLM's comparison table and the checkpoint evaluated is not named.",
-  "No Artificial Analysis page: AA does not cover decision models."
+  "AA cross-check 2026-12-04: no Artificial Analysis model page (artificialanalysis.ai/models/laya returns a client error while existing model pages load, and a web search finds none). No AA gap-filling available."
  ],
  "conflicts": [
   {

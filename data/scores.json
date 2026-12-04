@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-04T12:28:50Z",
+  "generated_at": "2026-12-04T20:17:36Z",
   "models": [
     {
       "model_id": "Qwen/Qwen3.8-27B",
@@ -9414,7 +9414,7 @@
       "gaps": [
         "Calibration is not recorded: the card reports Brier 0.347 / ECE 0.065 and JEVal reports ECE 0.0152 / Brier 0.399, but both are lower-is-better and the site only ranks higher-is-better scores.",
         "The card's seven-suite Average (90.02) is an unweighted mean of the recorded columns, not a benchmark, so it is not recorded.",
-        "No Artificial Analysis page: AA does not cover decision models.",
+        "AA cross-check 2026-12-04: no Artificial Analysis model page (artificialanalysis.ai/models/intern-decision-4b returns a client error while existing model pages load, and a web search finds none). No AA gap-filling available.",
         "Reports none of the LLM roster benchmarks (the model never generates text)."
       ],
       "conflicts": [],
@@ -9507,7 +9507,7 @@
       "gaps": [
         "Calibration is not recorded: the card reports Brier 0.437 / ECE 0.100 and JEVal reports ECE 0.0214 / Brier 0.553, but both are lower-is-better and the site only ranks higher-is-better scores.",
         "The card's seven-suite Average (84.68) is an unweighted mean of the recorded columns, not a benchmark, so it is not recorded.",
-        "No Artificial Analysis page: AA does not cover decision models.",
+        "AA cross-check 2026-12-04: no Artificial Analysis model page (artificialanalysis.ai/models/intern-decision-2b returns a client error while existing model pages load, and a web search finds none). No AA gap-filling available.",
         "Reports none of the LLM roster benchmarks (the model never generates text)."
       ],
       "conflicts": [],
@@ -9600,7 +9600,7 @@
       "gaps": [
         "Calibration is not recorded: the card reports Brier 0.530 / ECE 0.066 and JEVal reports ECE 0.0635 / Brier 0.643, but both are lower-is-better and the site only ranks higher-is-better scores.",
         "The card's seven-suite Average (79.38) is an unweighted mean of the recorded columns, not a benchmark, so it is not recorded.",
-        "No Artificial Analysis page: AA does not cover decision models.",
+        "AA cross-check 2026-12-04: no Artificial Analysis model page (artificialanalysis.ai/models/intern-decision-0-8b returns a client error while existing model pages load, and a web search finds none). No AA gap-filling available.",
         "Reports none of the LLM roster benchmarks (the model never generates text)."
       ],
       "conflicts": [],
@@ -9694,7 +9694,7 @@
         "Calibration is not recorded: the card reports Brier / ECE and JEVal reports ECE 0.2485 / Brier 0.833, but both are lower-is-better and the site only ranks higher-is-better scores.",
         "Card-only benchmarks not reported by any other roster model, so left out of the tables: DAIR Emotion 59.5 (routed), Banking77 42.5 (routed, 77 labels), MASSIVE intent EN 78.3, XNLI EN 86.0, XNLI 14 other languages 52.1.",
         "Jevbench Easy / Original / Hard, ToolACE and WildJailBreak are not on Laya's own card; the values come from InternLM's comparison table and the checkpoint evaluated is not named.",
-        "No Artificial Analysis page: AA does not cover decision models."
+        "AA cross-check 2026-12-04: no Artificial Analysis model page (artificialanalysis.ai/models/laya returns a client error while existing model pages load, and a web search finds none). No AA gap-filling available."
       ],
       "conflicts": [
         {

@@ -85,7 +85,7 @@
  "gaps": [
   "Calibration is not recorded: the card reports Brier 0.437 / ECE 0.100 and JEVal reports ECE 0.0214 / Brier 0.553, but both are lower-is-better and the site only ranks higher-is-better scores.",
   "The card's seven-suite Average (84.68) is an unweighted mean of the recorded columns, not a benchmark, so it is not recorded.",
-  "No Artificial Analysis page: AA does not cover decision models.",
+  "AA cross-check 2026-12-04: no Artificial Analysis model page (artificialanalysis.ai/models/intern-decision-2b returns a client error while existing model pages load, and a web search finds none). No AA gap-filling available.",
   "Reports none of the LLM roster benchmarks (the model never generates text)."
  ],
  "conflicts": [],
