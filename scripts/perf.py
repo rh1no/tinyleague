@@ -104,6 +104,8 @@ def main():
 
     rows = []
     for m in doc.get("models", []):
+        if (m.get("kind") or "llm") == "decision":
+            continue  # no token generation, so no decode speed
         p = estimate(m)
         if p is None:
             continue

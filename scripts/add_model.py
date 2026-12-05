@@ -74,6 +74,10 @@ def main():
     ap.add_argument("--note", default="", help="free-form note stored on the model")
     ap.add_argument("--must-include", action="store_true",
                     help="mark as a required family (Ornith/Ling/Spark X)")
+    ap.add_argument("--kind", choices=["llm", "decision"], default="llm",
+                    help="decision = System One decision model (typed answers, no text "
+                         "generation): uses decision_min_params_b as the floor and skips "
+                         "the kv_cache/perf steps")
     ap.add_argument("--force", action="store_true",
                     help="add even if a hard criterion fails (range/date/official)")
     ap.add_argument("--dry-run", action="store_true",
@@ -81,6 +85,8 @@ def main():
     args = ap.parse_args()
 
     min_b = META.get("min_params_b", 4)
+    if args.kind == "decision":
+        min_b = META.get("decision_min_params_b", 0.1)
     max_b = META.get("max_params_b", 285)
     cutoff = META.get("cutoff_date")
 
@@ -97,6 +103,8 @@ def main():
     if not m:
         print("ERROR: HF metadata fetch failed for %s (gated/private/typo?)" % mid)
         sys.exit(2)
+    if args.kind == "decision":
+        m["kind"] = "decision"
 
     _doc = json.load(open(MODELS_PATH))
     param_exemptions = set(
@@ -161,8 +169,11 @@ def main():
     print("       add active_params_b + active_params_source to models.json BEFORE perf.py")
     print("     - relevance gate: if it shares <5 benchmarks with the roster, ASK the user")
     print("       before regenerating (validate.py prints this as [relevance])")
-    print("  3. .venv/bin/python scripts/kv_cache.py --verify --apply")
-    print("     .venv/bin/python scripts/perf.py --apply")
+    if args.kind == "decision":
+        print("  3. (kind=decision: no kv_cache.py / perf.py step)")
+    else:
+        print("  3. .venv/bin/python scripts/kv_cache.py --verify --apply")
+        print("     .venv/bin/python scripts/perf.py --apply")
     print("     .venv/bin/python scripts/merge.py && .venv/bin/python scripts/validate.py "
           "&& .venv/bin/python scripts/build_v2.py")
     print("  4. ASK before publishing `out/` (https://tinyleague.org) — never upload "
