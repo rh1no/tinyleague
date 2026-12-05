@@ -584,7 +584,13 @@ so they can be compared without re-reading forty model cards.</p>
   <li><b>At least 5 benchmarks</b> shared with the rest of the roster.</li>
 </ul>
 
-
+<h2>Decision models</h2>
+<p>Models tagged <span class="pill dec">D</span> are <b>System One</b> models: instead
+of writing an answer they score a fixed set of typed options (a choice, a score, or the
+probability that a statement is true) in one forward pass. They follow the same rules, with
+two differences: there is <b>no 1.5B floor</b>, because they are much smaller than LLMs, and
+<b>KV @128K and Decode do not apply</b>, because they never generate tokens. Their benchmarks
+sit in the <b>Decision</b> group, and <b>Decision only</b> in the filter bar narrows every page to them.</p>
 <h2>Where scores come from</h2>
 <p>Every score carries a source. Priority: the model's <b>official card or tech report</b>
 first, then <b>Artificial Analysis</b> or the vendor blog to fill gaps, then
@@ -605,7 +611,7 @@ licensed, so forks should use their own identity.</p>
 </main>
 <footer><div class="inner">
   <span>Created and maintained by <a href="https://www.nunodonato.com" target="_blank" rel="noopener">www.nunodonato.com</a></span>
-  <span>45 models · 117 benchmarks · <a href="https://github.com/nunodonato/tinyleague" target="_blank" rel="noopener">source</a> · <a href="https://discord.gg/DQ6E6eJZVJ" target="_blank" rel="noopener">Discord</a> · <a href="https://tinyleague.org/feed.xml">RSS</a></span>
+  <span>48 models · 125 benchmarks · <a href="https://github.com/nunodonato/tinyleague" target="_blank" rel="noopener">source</a> · <a href="https://discord.gg/DQ6E6eJZVJ" target="_blank" rel="noopener">Discord</a> · <a href="https://tinyleague.org/feed.xml">RSS</a></span>
 </div></footer>
 <script>
 (function(){var b=document.getElementById('theme');if(!b)return;

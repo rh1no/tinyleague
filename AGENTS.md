@@ -51,8 +51,10 @@ read from `scripts/web/style.css` and the layout from `scripts/web/v2.css`.
   the same roster and pipeline with two differences: the floor is
   `decision_min_params_b` (0.1B) instead of `min_params_b`, and they carry **no**
   `kv_cache` / `perf` blocks (`kv_cache.py` and `perf.py` skip them, `validate.py` rejects
-  the blocks). Add one with `scripts/add_model.py --kind decision <id>` and skip the
-  kv/perf step. Hosted-only models (Jev itself) and community reproductions stay out. AA
+  the blocks). Their benchmarks (`JEVal`, `Jevbench Easy/Original/Hard`, `Typed Decision`,
+  `ToolACE`, `AG News`, `WildJailBreak`) form the **Decision** domain (`RULES` in
+  `build_v2.py`; add new decision benchmarks there). Add one with
+  `scripts/add_model.py --kind decision <id>` and skip the kv/perf step. Hosted-only models (Jev itself) and community reproductions stay out. AA
   does not cover them, so the AA cross-check is a `gaps` note. Scores another vendor or
   paper measured for the model use `vendor-comparison-table` / `independent-paper` and
   never override the model's own card. **Calibration metrics (ECE, Brier) are not

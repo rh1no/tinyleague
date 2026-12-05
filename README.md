@@ -16,7 +16,8 @@ support comparisons, tables, and charts.
 - **Decision models** (`"kind": "decision"` in `data/models.json`) are System One models:
   they answer typed questions (a choice, a score, a true/false probability) in one forward
   pass and never generate text. They follow the same rules except that their floor is
-  `decision_min_params_b` (0.1B) and they carry no `kv_cache` / `perf` blocks.
+  `decision_min_params_b` (0.1B) and they carry no `kv_cache` / `perf` blocks. Their
+  benchmarks form the **Decision** group.
 
 ## Source-of-truth policy
 Every score carries a `source` (keyed into `data/sources.json`) and, where possible,
@@ -66,7 +67,7 @@ research step.
   leaderboard, source links and sibling versions.
 - **Compare** — up to five models side by side, best-in-row highlighted.
 
-One filter bar (min/max params, MoE only, vision only, and decision only once the roster has a decision model) applies across Models, Scores,
+One filter bar (min/max params, MoE only, vision only, decision only) applies across Models, Scores,
 Benchmarks, leaderboards and Compare, and follows you between pages.
 
 ## License
