@@ -285,6 +285,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
         background: var(--line-2); color: var(--ink-2); }
 .pill.v { background: var(--good-bg); color: var(--good); }
 .pill.moe { background: var(--accent-soft); color: var(--accent-dark); }
+.pill.dec { background: var(--ink-2); color: var(--surface); }
 .pill.domain { background: var(--accent-soft-2); color: var(--accent-dark); text-transform: none; }
 .best { font-weight: 700; color: var(--good); }
 .tbl td a { text-decoration: underline; text-decoration-color: var(--line); }

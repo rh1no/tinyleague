@@ -66,7 +66,7 @@ research step.
   leaderboard, source links and sibling versions.
 - **Compare** — up to five models side by side, best-in-row highlighted.
 
-One filter bar (min/max params, MoE only, vision only) applies across Models, Scores,
+One filter bar (min/max params, MoE only, vision only, and decision only once the roster has a decision model) applies across Models, Scores,
 Benchmarks, leaderboards and Compare, and follows you between pages.
 
 ## License
